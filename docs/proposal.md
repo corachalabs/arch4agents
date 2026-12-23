@@ -31,12 +31,32 @@ The explanation gives the rationale. The specification holds the agreed
 outcomes. A reviewer can follow an ID from one to the other without
 maintaining a second copy of every case.
 
-## How the tools would fit together
+## How much evidence does a rule need?
 
-The first deliverable is a standalone skill for drafting, explaining and
-challenging decisions. A team could use it in a local checkout without
-an Arch4Agents account or hosted service. The skill would flag conflicting
-interpretations for the policy owner to resolve.
+Choose a [level of formalization](formalization.md) **per rule**. A written
+decision (L0) and a check of its structure (L1) may be enough to start.
+Challenge the decision with a boundary case (L2). If event order matters,
+explore an executable model (L3). For a critical guarantee, ask a proof
+checker to verify it for every execution allowed by the model (L4).
+
+The levels describe evidence. The milestones below describe what we plan
+to ship. A project can use several levels at once and still needs product
+tests for implementation claims.
+
+## What the skill adds
+
+The first deliverable would package the review method as a standalone
+skill. A person can follow the guide, a script can read a case and an
+agent can use the skill to explain a disagreement. All three should
+identify the same rule, owner and agreed outcome. An agent could also
+suggest a missing case or a fact needed for a proof. The policy owner
+settles disputed outcomes. The checker evaluates proposed facts.
+
+People must be able to use the core tools without an AI model, provider
+credentials or a hosted service. The skill can use an agent's existing
+capabilities. Installing it must not be a prerequisite for the CLI or CI.
+
+## How the tools would fit together
 
 The first modeling format is the Common Architecture Language Model
 ([FINOS CALM](https://calm.finos.org/working-with-calm/how-the-tools-fit/)).
@@ -88,16 +108,20 @@ tracks priority, status and blocking issues.
 
 | Milestone | What a contributor can do when it is complete |
 | --- | --- |
-| [alpha.1](https://github.com/corachalabs/arch4agents/milestone/1) | Install the skill alone, review a real design and hand a test author a checked specification. |
-| [alpha.2](https://github.com/corachalabs/arch4agents/milestone/2) | Inspect rules, retrieve a case and validate inputs from a terminal, with repeatable JSON output. |
-| [alpha.3](https://github.com/corachalabs/arch4agents/milestone/3) | Follow a case to product tests and tell which revision the results verify. |
-| [alpha.4](https://github.com/corachalabs/arch4agents/milestone/4) | Review drift in a pull request, reproduce the findings locally and verify the resolution in CI. |
+| [alpha.1](https://github.com/corachalabs/arch4agents/milestone/1) | Review a decision by hand and with the standalone skill. Hand a test author the same checked case either way. |
+| [alpha.2](https://github.com/corachalabs/arch4agents/milestone/2) | Inspect and validate cases from a terminal without an agent. Compare the CLI and skill results on the same inputs. |
+| [alpha.3](https://github.com/corachalabs/arch4agents/milestone/3) | Trace cases to tests on a specific revision. Keep model findings separate from product test results. |
+| [alpha.4](https://github.com/corachalabs/arch4agents/milestone/4) | Review changed expectations and assumptions locally and in CI without AI credentials. |
 
-Three experiments remain outside the milestones. Evaluate
+The [hybrid strategy](formalization.md#how-to-find-supporting-facts)
+is a research direction. The first four alphas require no pattern
+generator, state explorer or proof assistant. A second example would
+help us decide which optional integrations are worth maintaining.
+
+Other experiments outside the milestones include
 [another architecture format](https://github.com/corachalabs/arch4agents/issues/15),
 [a visual comparison](https://github.com/corachalabs/arch4agents/issues/16)
-and [read-only access through the Model Context Protocol (MCP)](https://github.com/corachalabs/arch4agents/issues/17)
-against a concrete need before committing to support them.
+and [read-only access through the Model Context Protocol (MCP)](https://github.com/corachalabs/arch4agents/issues/17).
 
 ## First pilot
 
@@ -105,3 +129,8 @@ The [Kanban4Agents pilot](kanban4agents-pilot.md) will try the method on
 an existing behavior and a proposed feature. That gives us a way to check
 the specification against real tests and to assess whether a developer
 can use it before tests exist.
+
+In a separate [two-card experiment](kanban4agents-experiment.md), we
+explored and proved properties of a small model. The planned pilot still
+needs to show that a contributor can install the skill and use it to
+produce a test specification from public inputs.

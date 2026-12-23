@@ -75,14 +75,23 @@ Which worker can safely pause? Without facts about the cost of interruption,
 verified progress and dependencies, leave that choice open. Never infer
 that a worker stopped from a board update alone.
 
+## What the experiment established
+
+The [Quint and Veil comparison](kanban4agents-experiment.md) explored
+these two timelines in a small model. Reversing the order of detection
+and Bob's request changes the decision even though the workers and cards
+are the same. The experiment leaves the skill installation, public
+CALM example and product checks for their respective owners.
+
 ## How to accept alpha.1
 
 1. Install the [standalone skill](https://github.com/corachalabs/arch4agents/issues/2)
    from a clean archive. Record its checksum and both repository revisions.
    Use public files and disposable data. Keep live boards untouched.
-2. Ask the skill to explain both timelines. Retrieve a case by its stable
-   ID from the [local CALM example](https://github.com/corachalabs/arch4agents/issues/3).
-   Confirm the actor, event and expected effects match the story.
+2. Use the [guide](review-guide.md) without AI to compare both timelines.
+   Retrieve a case by ID from the [local CALM example](https://github.com/corachalabs/arch4agents/issues/3).
+   Repeat with the skill. Compare the actor, event, agreed effects and
+   open questions. The explanations can differ in wording.
 3. [Validate the example](https://github.com/corachalabs/arch4agents/issues/4).
    Delete a required outcome in a copy and check the exact failure.
    Challenge a second change that still fits the schema but contradicts
@@ -91,5 +100,5 @@ that a worker stopped from a board update alone.
    Record open questions, model diagnostics and any actual product test
    results separately. Confirm the original inputs are unchanged.
 
-No separate Arch4Agents CLI, remote integration or change to Kanban4Agents
-is needed for this review.
+The manual path needs no agent. Neither path requires the Arch4Agents CLI,
+Quint, Lean, a remote integration or a change to Kanban4Agents.

@@ -3,6 +3,9 @@
 Use this guide when a design leaves room for two reasonable implementations
 that behave differently. All you need is a proposal and someone who can
 resolve open questions. You can work in a design document or a pull request.
+No AI tool is required. If you use an agent, ask it to propose a case
+you might have missed. Check its assumptions against the original decision
+before accepting the case.
 
 ## 1. Find the decision
 
@@ -61,6 +64,11 @@ explanation, model and eventual tests.
 
 - <unsettled choice, consequences and who can resolve it>
 ```
+
+For a rule that needs a stronger check, record the
+[level](formalization.md), assumptions and evidence separately. A proposed
+invariant is a claim to check. Keep its origin and the reason it matters
+so another reviewer can challenge it.
 
 ## 4. Hand it to a test author
 

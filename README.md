@@ -7,6 +7,11 @@ agree on what a test should check before anyone writes code.
 **In design.** The review guide is ready to use. The standalone agent
 skill is the first planned deliverable. There is no software release yet.
 
+**AI is optional.** You can review a decision with the guide and a text
+editor. The planned skill would help an agent spot missing cases or
+suggest a rule to check. A person could run the same checks from a
+terminal without an AI account.
+
 ## Why review a decision before writing the test?
 
 “Only approved articles can go live.” An editor fixes a typo after
@@ -23,8 +28,12 @@ agreed rule and trace it to the tests that check it.
   tools and test evidence would fit together.
 - [Review guide](docs/review-guide.md) — questions and a template you can
   use with your own design, even before you choose a modeling format.
+- [Levels of formalization](docs/formalization.md) — how to choose between
+  describing a decision, exploring a model and proving a property.
 - [First pilot](docs/kanban4agents-pilot.md) — how we plan to try the
   method on Kanban4Agents, a tool for sharing work on a project board.
+- [Experiment results](docs/kanban4agents-experiment.md) — what Quint
+  and Lean with Veil found when two workers tried to start overlapping work.
 
 Arch4Agents is an independent Coracha Labs project. The first integration
 will use the [Common Architecture Language Model (CALM)](https://calm.finos.org/)
