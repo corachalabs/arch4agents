@@ -1,49 +1,67 @@
 # From architecture decisions to product tests
 
-**Proposal** · [Public board](https://github.com/orgs/corachalabs/projects/4) · [First pilot](kanban4agents-pilot.md)
+**Proposal** · [Public board](https://github.com/orgs/corachalabs/projects/4)
 
-Two agents ask to do the same work. A reviewer says "only one may start."
-What if the team discovers the overlap after both agents have started?
-Changing that one fact exposes a second decision. Someone has to decide
-what can safely pause and how to confirm that it did.
+An architecture diagram can show which components communicate while leaving
+the outcome of an interaction open to interpretation. A developer writing
+a test then has to fill in the gap. If that choice lives only in the test,
+the next reviewer may never know it was a design decision.
 
-Arch4Agents would help a reviewer turn a story like this into a precise
-test specification. Later, a maintainer could follow the same decision to
-the tests that exercise it and see whether anyone ran them on the revision
-under review.
+Arch4Agents would help teams answer two questions at different points
+in the life of a system.
 
-## What we would build
+1. **Before implementation**, can another person derive the expected
+   behavior from the design without making a policy decision?
+2. **When the system changes**, which expectations are affected and what
+   evidence do we have for the revision under review?
 
-| Task | Result for the reviewer |
-| --- | --- |
-| Design and explain | A short story, the decision owner, the observable outcome and any open questions. |
-| Model | A record of participants, interactions and rules with stable identifiers. |
-| Review | A counterexample or a change in timing that exposes a missing decision. |
-| Specify tests | Given, When and Then for each agreed case, including what must stay unchanged. |
-| Verify | Links from cases to product tests and results for a particular revision. |
-| Detect drift | A list of changed expectations, broken links and evidence that needs refreshing. |
-| Visualize | An optional view of the same participants and events, with links back to the cases. |
+## What a team would keep
 
-## How the parts fit
+Start with an existing proposal, a design document or a description of a
+change. The [review guide](review-guide.md) works before any code exists.
+The first milestone would produce two things that a team can review together.
 
-Start with one repository and a portable skill. A contributor can review a
-proposal locally without an account, a running service or a configured board.
-An agent can help explain ambiguity. A person responsible for the decision
-resolves it.
+- **A short explanation** of the problem, who decides, what must hold and
+  which questions still need a human decision.
+- **A test specification** with stable rule IDs and cases that state the
+  initial conditions, triggering event and observable outcome. Each rule
+  should have a normal case and a boundary case.
 
-The first format is [FINOS CALM](https://calm.finos.org/working-with-calm/how-the-tools-fit/).
-Keep the expected behavior in the model's controls. The explanation and
-product tests refer to the same rule and case IDs. Reuse the existing CALM
-tools for schema validation, patterns and comparison. Defer a general
-architecture format until a second use case demonstrates what has to move
-between formats.
+The explanation gives the rationale. The specification holds the agreed
+outcomes. A reviewer can follow an ID from one to the other without
+maintaining a second copy of every case.
 
-As the tooling grows, the skill and an independently installable CLI would
-share the same case lookup and validation rules. The CLI would provide
-repeatable local checks and structured output. An optional MCP adapter could
-expose a read-only subset to agent hosts. Keep format readers, test result
-importers and CI integrations separate so adopting one does not require the
-others.
+## How the tools would fit together
+
+The first deliverable is a standalone skill for drafting, explaining and
+challenging decisions. A team could use it in a local checkout without
+an Arch4Agents account or hosted service. The skill would flag conflicting
+interpretations for the policy owner to resolve.
+
+The first modeling format is the Common Architecture Language Model
+([FINOS CALM](https://calm.finos.org/working-with-calm/how-the-tools-fit/)).
+CALM describes the participants and their relationships. We would store
+each rule and its cases in the model's controls, where a schema can check
+the required fields. The review method itself works independently of CALM.
+
+Further milestones would add three capabilities in the same repository.
+
+| Component | Input | Result |
+| --- | --- | --- |
+| Command-line interface (CLI) | Local model and an optional case ID | The requested cases or validation diagnostics in readable text or JSON. |
+| Test result importer | Case-to-test links and results from a project's test runner | A report of what ran, what failed and which cases still lack evidence. |
+| Change review in continuous integration (CI) | Two revisions and their available evidence | A list of affected rules, broken test links and results that need refreshing. |
+
+The skill and CLI would share the same case lookup and validation rules.
+Format readers, test result importers and CI integrations would be
+independent. A project could keep its existing test framework and adopt
+only the parts it needs.
+
+## What counts as evidence?
+
+A rule can have several cases. A case can require several product tests,
+and one test may cover more than one case. A report should let the reader
+follow these links in either direction and inspect the underlying results.
 
 | Question | Evidence | Limit |
 | --- | --- | --- |
@@ -52,9 +70,15 @@ others.
 | Is there a test? | A stable case ID resolves to a product test. | A link cannot establish that the test ran. |
 | Did this revision pass? | A result identifies the test, product revision, specification digest and run. | Missing, stale or conflicting evidence stays visible. |
 
-The distinction follows the [scope of CALM control validation](https://calm.finos.org/tutorials/build-a-calm-architecture/converting-controls/).
-Changing a mapped source file can warrant review. Establishing that the
-change broke a rule requires further evidence.
+[CALM validation](https://calm.finos.org/tutorials/build-a-calm-architecture/converting-controls/)
+checks the documented configuration. A product test checks behavior under
+specific conditions. If an expectation changes while its ID stays the same,
+the earlier result still belongs to the previous specification. A reviewer
+needs to see which expectation changed and which tests need another run.
+
+Arch4Agents would report these findings. Decisions to approve a design,
+block a change, assign work or run a deployment belong to the adopting
+project.
 
 ## Milestones
 
@@ -64,7 +88,7 @@ tracks priority, status and blocking issues.
 
 | Milestone | What a contributor can do when it is complete |
 | --- | --- |
-| [alpha.1](https://github.com/corachalabs/arch4agents/milestone/1) | Install the skill alone, [review Kanban4Agents](kanban4agents-pilot.md) and hand a test author a checked specification. |
+| [alpha.1](https://github.com/corachalabs/arch4agents/milestone/1) | Install the skill alone, review a real design and hand a test author a checked specification. |
 | [alpha.2](https://github.com/corachalabs/arch4agents/milestone/2) | Inspect rules, retrieve a case and validate inputs from a terminal, with repeatable JSON output. |
 | [alpha.3](https://github.com/corachalabs/arch4agents/milestone/3) | Follow a case to product tests and tell which revision the results verify. |
 | [alpha.4](https://github.com/corachalabs/arch4agents/milestone/4) | Review drift in a pull request, reproduce the findings locally and verify the resolution in CI. |
@@ -72,14 +96,12 @@ tracks priority, status and blocking issues.
 Three experiments remain outside the milestones. Evaluate
 [another architecture format](https://github.com/corachalabs/arch4agents/issues/15),
 [a visual comparison](https://github.com/corachalabs/arch4agents/issues/16)
-and [MCP access](https://github.com/corachalabs/arch4agents/issues/17)
+and [read-only access through the Model Context Protocol (MCP)](https://github.com/corachalabs/arch4agents/issues/17)
 against a concrete need before committing to support them.
 
-## Where responsibility ends
+## First pilot
 
-Arch4Agents describes decisions and evaluates evidence.
-[Kanban4Agents](https://github.com/corachalabs/kanban4agents) owns work
-state. [Q4Agents](https://github.com/corachalabs/q4agents) is the proposed
-queue manager for execution. The tools can exchange references without
-sharing a database. Reviewing a design grants no permission to change
-a board, start a worker or deploy software.
+The [Kanban4Agents pilot](kanban4agents-pilot.md) will try the method on
+an existing behavior and a proposed feature. That gives us a way to check
+the specification against real tests and to assess whether a developer
+can use it before tests exist.

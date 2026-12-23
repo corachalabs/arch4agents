@@ -1,28 +1,38 @@
 # Arch4Agents
 
-Arch4Agents is a proposed toolkit for people and AI agents who design and
-review software architecture. Start with a decision, explain it in plain
-language and write a test case that another developer can implement.
+Arch4Agents is a proposed toolkit for turning software architecture
+decisions into test specifications. It would help people and AI agents
+agree on what a test should check before anyone writes code.
 
-**In design.** The first milestone is a standalone agent skill. There is
-no installable skill, CLI or release yet.
+**In design.** The review guide is ready to use. The standalone agent
+skill is the first planned deliverable. There is no software release yet.
 
-## What should happen if two agents start the same work?
+## Why review a decision before writing the test?
 
-Alice and Bob both see an available card. Only one can claim it. Now
-give them different cards and discover halfway through that the work
-overlaps. Who can request a pause? How will they know it took effect?
+“Only approved articles can go live.” An editor fixes a typo after
+approval. Can the corrected article still be published?
 
-The [Kanban4Agents pilot](docs/kanban4agents-pilot.md) shows why the
-order of events changes the test. The first design uses the
-[Common Architecture Language Model (CALM)](https://calm.finos.org/)
-from FINOS to record decisions and expected outcomes. Arch4Agents is an
-independent Coracha Labs project.
+The answer depends on whether approval applies to the article or to a
+specific revision. A test author needs that decision before choosing
+what to assert. Arch4Agents would help surface the question, record the
+agreed rule and trace it to the tests that check it.
 
-- [Read the proposal and roadmap](docs/proposal.md)
-- [Browse the public board](https://github.com/orgs/corachalabs/projects/4)
-- [See the first milestone](https://github.com/corachalabs/arch4agents/milestone/1)
-- [Report a problem or suggest a change](CONTRIBUTING.md)
+## Explore the project
+
+- [Proposal and roadmap](docs/proposal.md) — how the skill, command-line
+  tools and test evidence would fit together.
+- [Review guide](docs/review-guide.md) — questions and a template you can
+  use with your own design, even before you choose a modeling format.
+- [First pilot](docs/kanban4agents-pilot.md) — how we plan to try the
+  method on Kanban4Agents, a tool for sharing work on a project board.
+
+Arch4Agents is an independent Coracha Labs project. The first integration
+will use the [Common Architecture Language Model (CALM)](https://calm.finos.org/)
+from FINOS.
+
+[Public board](https://github.com/orgs/corachalabs/projects/4) ·
+[First milestone](https://github.com/corachalabs/arch4agents/milestone/1) ·
+[Contributing](CONTRIBUTING.md)
 
 ## License and responsibility
 

@@ -1,38 +1,57 @@
-# Can Bob start work?
+# First pilot · Reviewing work ownership in Kanban4Agents
 
-**Proposed alpha.1 pilot** · [Acceptance issue](https://github.com/corachalabs/arch4agents/issues/5)
+**Planned for alpha.1** · [Acceptance issue](https://github.com/corachalabs/arch4agents/issues/5)
 
-Alice and Bob read the same board. Alice starts work. Bob still has an
-earlier view that says the work is available. Can he rely on it?
+[Kanban4Agents](https://github.com/corachalabs/kanban4agents) is an agent
+skill and command-line tool that people, AI assistants and scripts use to
+share a local project board. Each card represents a piece of work. The
+board records its owner, progress and history.
 
-The answer depends on whether the two people are looking at one card or
-two. This pilot asks a reviewer to explain the difference and give a test
-author enough detail to check it. The case IDs below are local to this
-example.
+A worker can be a person or an automated agent. To take ownership of a
+card, a worker previews a **claim** and then applies it. The preview
+reserves nothing. The board checks the claim again before recording the
+owner. Recording ownership does not launch or stop an external process.
 
-## One card with two competing claims
+## Why start here?
+
+Can two people end up doing the same work? Kanban4Agents gives us two
+ways to try the [review method](review-guide.md) on that question.
+
+- **One card, two claims.** We can compare a rule with tests that already
+  exist. Can a reviewer describe exactly what they guarantee?
+- **Two cards, overlapping work.** We can review a proposed feature
+  before implementation. Can a test author tell what should happen when
+  the team discovers the overlap late?
+
+Alice and Bob are the two workers. The case IDs below belong to this
+pilot. They let a reviewer refer to each scenario independently.
+
+## Existing behavior · One card with two competing claims
 
 The public [Kanban4Agents tests](https://github.com/corachalabs/kanban4agents/blob/3bf8d359ad9e8a73a4e7f72723324eb9ad85a634/tests/test_board.py#L81-L113)
-describe two behaviors at revision `3bf8d359`. The board decides whether
-to commit a claim. A client seeing an available card cannot reserve it by
-previewing a change.
+at revision `3bf8d359` exercise two ways the board can change between
+previewing a claim and applying it.
 
 | Case | Given | When | Then |
 | --- | --- | --- | --- |
-| `CLAIM-01/race` | Alice and Bob preview a claim on the same unowned card. | They both try to commit. | Exactly one succeeds. The winner owns the card. Its history contains creation and one claim. |
-| `CLAIM-01/stale` | Bob previews a claim on an unowned card. | Someone creates another card before he commits. | The board rejects the stale preview. The original card stays unowned. |
+| `CLAIM-01/race` | Alice and Bob preview a claim on the same unowned card. | They both try to apply their claims. | Exactly one succeeds. The winner owns the card. Its history contains creation and one claim. |
+| `CLAIM-01/stale` | Bob previews a claim on an unowned card. | Someone creates another card before Bob applies his claim. | The board rejects the stale preview. The original card stays unowned. |
 
 The first case allows either winner. A test that always expects Alice to win
 would impose an ordering the rule never promised. These rows describe
 `test_ownership_race` and `test_unrelated_change_stales_preview`. Reading the
 tests establishes what they assert. A test run needs separate evidence.
 
-## Two cards with overlapping work
+## Proposed behavior · Two cards with overlapping work
 
 [Kanban4Agents issue 35](https://github.com/corachalabs/kanban4agents/issues/35)
-proposes a rule for suspected duplicates. Both people may plan. The
-decision to start depends on when the board learns about the conflict.
-Assume both clients use the same enforceable execution check.
+asks what to do if two different cards may describe the same task.
+Each card could have exactly one owner and the work could still happen
+twice. Under the proposal, both workers may plan. Before either starts,
+the board checks for a known conflict. A coordinator handles conflicts
+discovered after both workers have started.
+
+Assume both workers use the same board to decide whether they may start.
 
 ### `START-01/known` · The board knows before Bob starts
 
@@ -43,21 +62,18 @@ Assume both clients use the same enforceable execution check.
 - **Then** Bob must wait. Alice keeps her assignment. Both cards retain
   their independent planning history.
 
-### `PAUSE-01/late` · Change only the time of detection
+### `PAUSE-01/late` · The board learns of the conflict after both start
 
-- **Given** Alice and Bob both started before the board learned of the
-  conflict.
-- **When** the coordinator requests a pause from one worker, but the
-  worker has yet to confirm it.
+- **Given** Alice and Bob are working on separate cards when the board
+  records the conflict.
+- **When** the coordinator asks one worker to pause and has yet to
+  receive confirmation.
 - **Then** the board records a pending request, preserves progress and
   leaves the pause unconfirmed. An external process may still be running.
 
 Which worker can safely pause? Without facts about the cost of interruption,
 verified progress and dependencies, leave that choice open. Never infer
 that a worker stopped from a board update alone.
-
-The two-card cases are a design review. They make no claim about support
-in the current product. The pilot can proceed while issue 35 remains open.
 
 ## How to accept alpha.1
 
