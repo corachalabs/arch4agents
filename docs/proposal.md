@@ -1,4 +1,4 @@
-# From architecture decisions to product tests
+# From project rules to architecture decisions and tests
 
 **Proposal** · [Public board](https://github.com/orgs/corachalabs/projects/4)
 
@@ -7,13 +7,33 @@ the outcome of an interaction open to interpretation. A developer writing
 a test then has to fill in the gap. If that choice lives only in the test,
 the next reviewer may never know it was a design decision.
 
-Arch4Agents would help teams answer two questions at different points
+Arch4Agents would help teams answer three questions at different points
 in the life of a system.
 
-1. **Before implementation**, can another person derive the expected
+1. **Before design**, which decisions already bind the author, and
+   which choices can the author make?
+2. **Before implementation**, can another person derive the expected
    behavior from the design without making a policy decision?
-2. **When the system changes**, which expectations are affected and what
+3. **When the system changes**, which expectations are affected and what
    evidence do we have for the revision under review?
+
+## How the architectural harness works
+
+The project supplies the approved rules for the scope under review.
+The [architectural harness](architectural-harness.md) would bring those
+rules into the design conversation and check changes against the
+independently selected baseline. Authors can challenge an existing
+decision without gaining permission to override it.
+
+The review method works with local rules alone. A team can also adopt
+specific versions of principles from an optional catalog. The project
+chooses the rules, architectural style and consequences of a finding.
+The same method works for a service, a monolith or an agent workflow.
+
+For example, the [publisher](architectural-harness.md#try-the-same-design-under-two-policies)
+can require a new approval after every edit. Removing that requirement
+from the proposed model should trigger a policy review even if the
+revised model passes its schema checks.
 
 ## What a team would keep
 
@@ -21,8 +41,8 @@ Start with an existing proposal, a design document or a description of a
 change. The [review guide](review-guide.md) works before any code exists.
 The first milestone would produce two things that a team can review together.
 
-- **A short explanation** of the problem, who decides, what must hold and
-  which questions still need a human decision.
+- **A short explanation** of the problem, the applicable rules and their
+  sources, who decides and which changes still need approval.
 - **A test specification** with stable rule IDs and cases that state the
   initial conditions, triggering event and observable outcome. Each rule
   should have a normal case and a boundary case.
@@ -68,14 +88,16 @@ Further milestones would add three capabilities in the same repository.
 
 | Component | Input | Result |
 | --- | --- | --- |
-| Command-line interface (CLI) | Local model and an optional case ID | The requested cases or validation diagnostics in readable text or JSON. |
-| Test result importer | Case-to-test links and results from a project's test runner | A report of what ran, what failed and which cases still lack evidence. |
-| Change review in continuous integration (CI) | Two revisions and their available evidence | A list of affected rules, broken test links and results that need refreshing. |
+| Command-line interface (CLI) | Local model, baseline and any selected catalog entries | Cases, rule sources and validation diagnostics in readable text or JSON. |
+| Test result importer | Case-to-test links and results from a project's test runner | A report of what ran under which rules, what failed and which cases still lack evidence. |
+| Change review in continuous integration (CI) | Trusted baseline, proposed revision and available evidence | A list of changed obligations, broken test links and results that need refreshing. |
 
 The skill and CLI would share the same case lookup and validation rules.
-Format readers, test result importers and CI integrations would be
-independent. A project could keep its existing test framework and adopt
-only the parts it needs.
+The project would supply trusted inputs independently of the files under
+review. A catalog reader resolves a selected entry. A format reader
+extracts what the design declares. A checker evaluates a specific claim.
+The report preserves the source and limits of each result. A project
+could keep its own test framework and adopt only the parts it needs.
 
 ## What counts as evidence?
 
@@ -86,9 +108,10 @@ follow these links in either direction and inspect the underlying results.
 | Question | Evidence | Limit |
 | --- | --- | --- |
 | Is the rule clear? | An owner can explain the normal and boundary cases. | A disputed outcome stays open. |
+| Does the rule apply? | The approved scope and local decision or pinned catalog entry identify the obligation. | A proposal alone cannot change it. |
 | Does the model meet its constraints? | A valid example passes and a deliberately broken one fails for the expected reason. | A valid model can describe a bad decision. |
 | Is there a test? | A stable case ID resolves to a product test. | A link cannot establish that the test ran. |
-| Did this revision pass? | A result identifies the test, product revision, specification digest and run. | Missing, stale or conflicting evidence stays visible. |
+| Did this revision pass? | A result identifies the test, product revision, specification digest, applicable baseline and run. | Missing, stale or conflicting evidence stays visible. |
 
 [CALM validation](https://calm.finos.org/tutorials/build-a-calm-architecture/converting-controls/)
 checks the documented configuration. A product test checks behavior under
@@ -108,15 +131,20 @@ tracks priority, status and blocking issues.
 
 | Milestone | What a contributor can do when it is complete |
 | --- | --- |
-| [alpha.1](https://github.com/corachalabs/arch4agents/milestone/1) | Review a decision by hand and with the standalone skill. Hand a test author the same checked case either way. |
-| [alpha.2](https://github.com/corachalabs/arch4agents/milestone/2) | Inspect and validate cases from a terminal without an agent. Compare the CLI and skill results on the same inputs. |
-| [alpha.3](https://github.com/corachalabs/arch4agents/milestone/3) | Trace cases to tests on a specific revision. Keep model findings separate from product test results. |
-| [alpha.4](https://github.com/corachalabs/arch4agents/milestone/4) | Review changed expectations and assumptions locally and in CI without AI credentials. |
+| [alpha.1](https://github.com/corachalabs/arch4agents/milestone/1) | Identify the baseline, proposed changes and open decisions by hand and with the standalone skill. Hand off the same checked case. Use the publisher to rehearse catalog adoption on paper. |
+| [alpha.2](https://github.com/corachalabs/arch4agents/milestone/2) | Inspect cases and check local rules or explicitly pinned catalog entries using a read-only CLI. Match the skill's findings without AI. |
+| [alpha.3](https://github.com/corachalabs/arch4agents/milestone/3) | Trace a rule and its adopted version to evidence for the exact specification and product revision. Keep model findings separate from product results. |
+| [alpha.4](https://github.com/corachalabs/arch4agents/milestone/4) | Detect changes to rules and checks against a trusted baseline. Rehearse advisory reports, required checks and owner approvals in read-only CI. |
+
+The first release needs no catalog service or policy engine. The later
+CLI would start with local files. Remote discovery, automatic policy
+inheritance and enforcement across hosting providers are outside these
+milestones.
 
 The [hybrid strategy](formalization.md#how-to-find-supporting-facts)
 is a research direction. The first four alphas require no pattern
-generator, state explorer or proof assistant. A second example would
-help us decide which optional integrations are worth maintaining.
+generator, state explorer or proof assistant. The publisher exercise
+keeps the method independent of the pilot's domain.
 
 Other experiments outside the milestones include
 [another architecture format](https://github.com/corachalabs/arch4agents/issues/15),

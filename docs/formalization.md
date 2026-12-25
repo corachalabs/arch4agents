@@ -26,6 +26,11 @@ These are illustrative checks. The [measured experiment](kanban4agents-experimen
 uses a different example. No level certifies a running product. A product
 test needs its own inputs, code revision and observed result.
 
+The [review policy](architectural-harness.md#decide-what-a-finding-means)
+is a separate choice. A project can require an L1 structure check and
+keep an L4 experiment advisory. Even a successful proof of a weaker
+rule leaves the approved rule to be checked.
+
 At L3, distinguish a sample of runs from an exhaustive search of a finite
 instance. At L4, name the exact property, model, assumptions and proof
 checker. Keep a timeout, missing tool or unsupported construct **inconclusive**.
@@ -41,9 +46,10 @@ an edit cannot silently reuse that ID for different content.
 The proposed hybrid strategy starts with inexpensive, repeatable checks.
 If a question remains open, a team can choose how to investigate it.
 
-1. **Match patterns deterministically.** A versioned catalog can match
+1. **Match patterns deterministically.** A library of examples can match
    an earlier approval to a later action on the same object. Ask what
    could change in between. Record the match and any missing information.
+   A match suggests a question. Only the project can adopt a principle.
 2. **Run an automated search.** Given explicit states, actions and a property,
    a tool such as Veil can search for supporting invariants or an
    execution that violates the property. Give the search a budget.

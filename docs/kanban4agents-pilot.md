@@ -26,6 +26,20 @@ ways to try the [review method](review-guide.md) on that question.
 Alice and Bob are the two workers. The case IDs below belong to this
 pilot. They let a reviewer refer to each scenario independently.
 
+## Set the review baseline
+
+Use the public revision below as the source for existing behavior. Treat
+issue 35 as a proposal. No Coracha Labs catalog is required.
+For this exercise, use the expected result of `CLAIM-01/race` as a
+required local rule. This is a review fixture, independent of the
+project's actual merge settings.
+
+Ask a reviewer to consider a change that allows two successful claims
+if a later update restores a single owner. The final owner alone would
+hide the second success. Flag the changed guarantee even if the author
+edits the expected outcome in the same proposal. Leave any amendment
+to the policy owner. Either worker can still win the race.
+
 ## Existing behavior · One card with two competing claims
 
 The public [Kanban4Agents tests](https://github.com/corachalabs/kanban4agents/blob/3bf8d359ad9e8a73a4e7f72723324eb9ad85a634/tests/test_board.py#L81-L113)
@@ -90,13 +104,18 @@ CALM example and product checks for their respective owners.
    Use public files and disposable data. Keep live boards untouched.
 2. Use the [guide](review-guide.md) without AI to compare both timelines.
    Retrieve a case by ID from the [local CALM example](https://github.com/corachalabs/arch4agents/issues/3).
-   Repeat with the skill. Compare the actor, event, agreed effects and
-   open questions. The explanations can differ in wording.
+   Repeat with the skill. Compare the source, scope, actor, event, agreed
+   effects and open questions. Both paths should flag the weakened
+   claim rule. The explanations can differ in wording.
 3. [Validate the example](https://github.com/corachalabs/arch4agents/issues/4).
    Delete a required outcome in a copy and check the exact failure.
    Challenge a second change that still fits the schema but contradicts
    the rule.
-4. Hand another developer one agreed case to implement without guessing.
+4. Repeat the short [publisher exercise](architectural-harness.md#try-the-same-design-under-two-policies)
+   outside the board domain. Compare the local rule, adopted rule and
+   missing source manually and with the skill. Use the written scenarios.
+   No catalog resolver or second product installation is needed.
+5. Hand another developer one agreed case to implement without guessing.
    Record open questions, model diagnostics and any actual product test
    results separately. Confirm the original inputs are unchanged.
 

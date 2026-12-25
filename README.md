@@ -1,31 +1,39 @@
 # Arch4Agents
 
-Arch4Agents is a proposed toolkit for turning software architecture
-decisions into test specifications. It would help people and AI agents
-agree on what a test should check before anyone writes code.
+Arch4Agents would help people and AI agents design software within a
+project's architectural rules. A reviewer could see which decisions
+still apply, which ones a change would overturn and how to test the
+result.
 
 **In design.** The review guide is ready to use. The standalone agent
 skill is the first planned deliverable. There is no software release yet.
 
 **AI is optional.** You can review a decision with the guide and a text
-editor. The planned skill would help an agent spot missing cases or
-suggest a rule to check. A person could run the same checks from a
-terminal without an AI account.
+editor. The planned skill would give an agent the same rules and help
+it spot missing cases. The system under review can use any architectural
+style and need never involve an agent.
 
 ## Why review a decision before writing the test?
 
 “Only approved articles can go live.” An editor fixes a typo after
 approval. Can the corrected article still be published?
 
-The answer depends on whether approval applies to the article or to a
-specific revision. A test author needs that decision before choosing
-what to assert. Arch4Agents would help surface the question, record the
-agreed rule and trace it to the tests that check it.
+Suppose the publisher requires a fresh approval for every revision.
+An agent can propose a faster review for typo fixes. If it also edits
+the rule to let those fixes through, who agreed to that change?
+
+The proposed **architectural harness** gives the designer the approved
+rules up front and checks proposals against that same baseline. The
+publisher can write rules locally or adopt selected principles from a
+versioned catalog. Changing the rules requires the owner's authority.
+The project controls what can merge.
 
 ## Explore the project
 
 - [Proposal and roadmap](docs/proposal.md) — how the skill, command-line
   tools and test evidence would fit together.
+- [Architectural harness](docs/architectural-harness.md) — try the same
+  design under two policies and see what happens if a rule goes missing.
 - [Review guide](docs/review-guide.md) — questions and a template you can
   use with your own design, even before you choose a modeling format.
 - [Levels of formalization](docs/formalization.md) — how to choose between
