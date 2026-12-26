@@ -88,12 +88,12 @@ tests for implementation claims.
 
 ## What the skill adds
 
-The first deliverable would package the review method as a standalone
-skill. A person can follow the guide, a script can read a case and an
-agent can use the skill to explain a disagreement. All three should
-identify the same rule, owner and agreed outcome. An agent could also
+The [standalone skill](../skills/arch4agents/SKILL.md) packages the
+review method for use outside this repository. A person can follow the
+guide and an agent can use the skill to explain a disagreement. Both
+should identify the same rule, owner and agreed outcome. An agent can
 suggest a missing case or a fact needed for a proof. The policy owner
-settles disputed outcomes. The checker evaluates proposed facts.
+settles disputed outcomes. Later tools would check specific claims.
 
 People must be able to use the core tools without an AI model, provider
 credentials or a hosted service. The skill can use an agent's existing

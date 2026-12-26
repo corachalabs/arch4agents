@@ -1,0 +1,4 @@
+interface:
+  display_name: "Arch4Agents"
+  short_description: "Draft and review architecture rules and test cases"
+  default_prompt: "Use $arch4agents to review this design against the approved rules and show one boundary case."

@@ -1,17 +1,31 @@
 # Arch4Agents
 
-Arch4Agents would help people and AI agents design software within a
-project's architectural rules. A reviewer could see which decisions
-still apply, which ones a change would overturn and how to test the
-result.
+Arch4Agents helps people and AI agents review a design against a
+project's approved rules. Identify which decisions still apply, which
+ones a change would overturn and how to test the result.
 
-**In design.** The review guide is ready to use. The standalone agent
-skill is the first planned deliverable. There is no software release yet.
+**In development.** The standalone skill and manual guide are available
+from this checkout. There is no packaged release or CLI yet.
 
-**AI is optional.** You can review a decision with the guide and a text
-editor. The planned skill would give an agent the same rules and help
-it spot missing cases. The system under review can use any architectural
-style and need never involve an agent.
+**AI is optional.** The system you review can use any architecture.
+You can follow the same steps by hand or with an agent of your choice.
+
+## Try a review
+
+Can a reader collect a reserved book at the exact instant the hold
+expires? Try the [offline exercise](skills/arch4agents/references/try-it.md)
+with a text editor. It includes the policy, proposal and a worked review.
+You need no account, hosted service or AI.
+
+For an agent, [link the whole skill folder](skills/arch4agents/references/try-it.md#install-update-or-remove)
+from a clean, trusted checkout reserved for the installed version.
+Use separate worktrees for development. You can also copy the
+folder or have the agent read [SKILL.md](skills/arch4agents/SKILL.md)
+directly. Give it the approved rules separately from the design.
+
+> Use Arch4Agents to review this proposal against the owner's baseline.
+> Show what is fixed, what I can still choose and one change that would
+> break the rule. Leave unresolved decisions with their owner.
 
 ## Why review a decision before writing the test?
 
