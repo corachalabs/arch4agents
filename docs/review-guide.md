@@ -35,6 +35,12 @@ Draw the boundary around the smallest interaction that matters. What does
 the deciding component actually know at that point? If it needs information
 from elsewhere, say where that information comes from and how fresh it must be.
 
+If the proposal cites a principle, ask what it protects, for whom and
+under which assumptions. Try [swapping the mechanism](architectural-harness.md#trace-a-principle-to-a-test).
+Which observable outcome must stay the same? Check whether the project
+requires the mechanism itself before treating it as replaceable.
+Keep related suggestions separate from the rules the owner adopted.
+
 ## 2. Try to make the rule fail
 
 Describe an ordinary successful outcome. Change just one fact and ask

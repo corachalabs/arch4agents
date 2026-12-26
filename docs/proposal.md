@@ -35,6 +35,29 @@ can require a new approval after every edit. Removing that requirement
 from the proposed model should trigger a policy review even if the
 revised model passes its schema checks.
 
+## What makes a principle reusable?
+
+A team should be able to change its implementation and still recognize
+the promise it made. In the [publication example](architectural-harness.md#trace-a-principle-to-a-test),
+moving work to a queue leaves the approval rule intact. Carrying approval
+over to another revision changes the promise.
+
+An optional catalog can offer two ways to find a principle. Browse by
+topic, or start with a property the system should preserve and follow
+the links to principles that might help. Several principles may support
+one property, and one principle may serve several goals. A catalog
+author should explain when the connection holds and give a case where
+it breaks down.
+
+Arch4Agents would follow the project's explicit choice from the catalog
+entry to the local rule, cases and evidence. Projects can use their
+own terminology. For the first milestone, a reviewer can trace the
+example on paper without installing tools or adopting a taxonomy.
+
+This proposal draws on [MIT SEAri's work on relationships between system properties](https://seari.mit.edu/documents/preprints/DEWECK_CESUN12.pdf#page=6)
+and [Gregor, Chandra Kruse and Seidel's work on expressing design principles](https://aisel.aisnet.org/jais/vol21/iss6/2/).
+The adoption and evidence rules are our design choices.
+
 ## What a team would keep
 
 Start with an existing proposal, a design document or a description of a

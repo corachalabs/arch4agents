@@ -60,6 +60,49 @@ a rule or let the most local file win by default. A subsystem can add
 constraints within its authority. Relaxing a parent rule needs that
 rule owner's approval.
 
+## Trace a principle to a test
+
+Bob wants to move publication from a web request to a queue. Does the
+journal have to change its policy? Separate what the journal wants to
+preserve from how Bob proposes to preserve it.
+
+| Question | Journal example |
+| --- | --- |
+| What could go wrong? | An article can change between approval and publication. |
+| What property matters? | Readers receive the text an editor approved. |
+| Which principle helps? | Bind an approval to the version of the work it covers. |
+| What did the project adopt? | `PUB-01` requires matching approval on every publication route. |
+| What mechanism could implement it? | Queue an immutable revision with its approval reference. At release, check that the approval still applies to that revision. |
+| What evidence would help? | Run both cases below on the new path. Record the software revision, the decision and the text readers can see. |
+
+Assume revision 7 is approved, revision 8 is not and all other release
+conditions hold.
+
+- **`PUB-01/match`** — Request revision 7. Readers get revision 7.
+- **`PUB-01/edited`** — Request revision 8 with the same approval.
+  Refuse publication and leave the public article unchanged.
+
+A worker that checks only the article ID on the approval could publish
+both requested revisions. The first case would pass and the second
+would expose the error. Moving publication to a worker calls for fresh
+evidence against the same rule. Allowing the earlier approval to cover
+the edit would change the rule and needs Alice's authorization.
+These cases describe expected behavior. No product test has run.
+
+### Using a catalog without inheriting its assumptions
+
+A catalog can group principles by topic and link each to several
+properties. Binding approval to a revision can also help an auditor
+reconstruct a decision. It does not ensure the journal keeps records.
+If the catalog links to a retention principle, show it as related.
+Only a separate adoption can make that entry binding. If an adopted
+rule itself requires records, that obligation already applies.
+
+Use the catalog's own terms, or skip the categories entirely. A reviewer
+should be able to follow the same rule and cases either way. An agent
+may suggest a connection and explain its assumptions. The suggestion
+alone cannot change the approved baseline or count as test evidence.
+
 ## Review a proposal without granting it authority
 
 1. **Before design**, obtain the baseline from a source the project
