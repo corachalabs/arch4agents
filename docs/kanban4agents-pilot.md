@@ -108,7 +108,7 @@ CALM example and product checks for their respective owners.
    Repeat with the skill. Compare the source, scope, actor, event, agreed
    effects and open questions. Both paths should flag the weakened
    claim rule. The explanations can differ in wording.
-3. [Validate the example](https://github.com/corachalabs/arch4agents/issues/4).
+3. [Validate the example](check-calm.md).
    Delete a required outcome in a copy and check the exact failure.
    Challenge a second change that still fits the schema but contradicts
    the rule.

@@ -15,7 +15,9 @@ You can follow the same steps by hand or with an agent of your choice.
 A customer wants one share. The first broker stops responding. Can the
 platform try a second broker? [Review the two-broker example](examples/multibroker/README.md)
 and trace the decision from the customer's authorization to a CALM test
-case. Read it by hand or look up a case with Python.
+case. Read it by hand or look up a case with Python. Then
+[run the same checks as GitHub Actions](docs/check-calm.md) and see why
+a structurally valid change can still let the platform buy twice.
 
 The [standalone skill exercise](skills/arch4agents/references/try-it.md)
 uses a separate library scenario. Both examples work offline with a
@@ -63,8 +65,8 @@ The project controls what can merge.
 - [Experiment results](docs/kanban4agents-experiment.md) — what Quint
   and Lean with Veil found when two workers tried to start overlapping work.
 
-Arch4Agents is an independent Coracha Labs project. The first integration
-will use the [Common Architecture Language Model (CALM)](https://calm.finos.org/)
+Arch4Agents is an independent Coracha Labs project. The example uses
+the [Common Architecture Language Model (CALM)](https://calm.finos.org/)
 from FINOS.
 
 [Public board](https://github.com/orgs/corachalabs/projects/4) ·

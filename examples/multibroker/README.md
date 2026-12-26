@@ -131,5 +131,6 @@ A structurally valid result can still violate the policy. For example,
 allowing one new order on timeout would reproduce Bob's mistake. A
 product test could withhold A's confirmation after a simulated fill,
 advance the clock and check both brokers' logs for a second submission.
-The reader runs no trading software. [#4](https://github.com/corachalabs/arch4agents/issues/4)
-covers the reproducible validation and challenge exercise.
+The reader runs no trading software. [Run the CALM check and challenge
+the decision](../../docs/check-calm.md) using the same inputs as GitHub
+Actions, or [adapt the checks to your project](../../docs/check-calm.md#use-your-own-model).
