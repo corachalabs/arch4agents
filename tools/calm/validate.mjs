@@ -19,7 +19,9 @@ function localCli() {
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
-  throw new Error(`Inconclusive. Install FINOS CALM CLI ${expected} with npm ci.`);
+  throw new Error(
+    `Inconclusive. Install FINOS CALM CLI ${expected} with pnpm --dir tools/calm install --frozen-lockfile --ignore-scripts.`,
+  );
 }
 
 function readReport({ stdout, stderr, status, error }) {

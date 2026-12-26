@@ -24,7 +24,10 @@ jobs:
         with:
           node-version: "24.13.0"
           package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: tools/calm/package.json
       - name: Install the locked FINOS CALM CLI
-        run: npm --prefix tools/calm ci --ignore-scripts --no-audit --no-fund
+        run: pnpm --dir tools/calm install --frozen-lockfile --ignore-scripts
       - name: Check the model and challenge the timeout decision
-        run: npm --prefix tools/calm test
+        run: pnpm --dir tools/calm test

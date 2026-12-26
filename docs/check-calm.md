@@ -7,17 +7,20 @@ Does that number respect the customer's authorization?
 
 ## Run the same checks as GitHub Actions
 
-Use a full Git clone of Arch4Agents with Node.js 24.13.0, npm and Python
-3.11+ available as `python3`. Run these commands from the repository root.
+Use a full Git clone of Arch4Agents with Node.js 24.13.0,
+[pnpm](https://pnpm.io/installation) 10.25.0 and Python 3.11+ available
+as `python3`. Run these commands from the repository root.
 
 ```sh
-npm --prefix tools/calm ci --ignore-scripts --no-audit --no-fund
-npm --prefix tools/calm test
+pnpm --dir tools/calm install --frozen-lockfile --ignore-scripts
+pnpm --dir tools/calm test
 ```
 
-Setup downloads the locked dependencies, including FINOS CALM CLI
-1.76.1. The checks run locally and change only temporary copies. They use the CLI's
-bundled CALM 1.3 schemas and the example's local files. They need no AI,
+The workflow reads the pnpm version from [package.json](../tools/calm/package.json).
+Setup installs FINOS CALM CLI 1.76.1 and its dependencies from
+[pnpm-lock.yaml](../tools/calm/pnpm-lock.yaml) without running install scripts.
+The checks change only temporary copies. They use the CLI's bundled CALM
+1.3 schemas and the example's local files. They need no AI,
 proof assistant, broker account or CALM Hub. The Python reader uses the
 standard library. Installing the standalone skill requires none of these
 checks.
@@ -95,10 +98,10 @@ checks exercise a specification. No trading platform runs here.
 
 ## Use your own model
 
-1. Keep the [tool directory](../tools/calm) with its lockfile in your
-   project and run the same setup command. For structure alone you need
-   Node.js and npm. The Python reader and historical Git references
-   belong to the example.
+1. Keep the [tool directory](../tools/calm) with its manifest and
+   `pnpm-lock.yaml` in your project and run the same setup command.
+   The structural check needs only Node.js and pnpm. The Python reader
+   and historical Git references belong to the example.
 2. Put `architecture.json`, `pattern.json` and the local requirements
    they reference in your model directory. For example, run
    `node tools/calm/validate.mjs design/orders` from your project root.
