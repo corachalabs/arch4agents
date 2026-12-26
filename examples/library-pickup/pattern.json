@@ -1,0 +1,114 @@
+{
+  "$schema": "https://calm.finos.org/release/1.3/meta/calm.json",
+  "$id": "urn:arch4agents:library:pattern:v1",
+  "title": "Library pickup",
+  "description": "Require an owner, a reader, a desk and a loan store. The desk must carry out the pickup interaction under one local rule.",
+  "type": "object",
+  "required": ["nodes", "relationships", "controls"],
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "allOf": [
+        {
+          "contains": {
+            "required": ["unique-id", "node-type"],
+            "properties": {"unique-id": {"const": "policy-owner"}, "node-type": {"const": "actor"}}
+          }
+        },
+        {
+          "contains": {
+            "required": ["unique-id", "node-type"],
+            "properties": {"unique-id": {"const": "reader"}, "node-type": {"const": "actor"}}
+          }
+        },
+        {
+          "contains": {
+            "required": ["unique-id", "node-type"],
+            "properties": {"unique-id": {"const": "desk"}, "node-type": {"const": "system"}}
+          }
+        },
+        {
+          "contains": {
+            "required": ["unique-id", "node-type"],
+            "properties": {"unique-id": {"const": "loans"}, "node-type": {"const": "database"}}
+          }
+        }
+      ]
+    },
+    "relationships": {
+      "type": "array",
+      "allOf": [
+        {
+          "contains": {
+            "required": ["unique-id", "relationship-type"],
+            "properties": {
+              "unique-id": {"const": "set-policy"},
+              "relationship-type": {"$ref": "#/$defs/ownership"}
+            }
+          }
+        },
+        {
+          "contains": {
+            "required": ["unique-id", "relationship-type"],
+            "properties": {
+              "unique-id": {"const": "request-pickup"},
+              "relationship-type": {"$ref": "#/$defs/handover"}
+            }
+          }
+        },
+        {
+          "contains": {
+            "required": ["unique-id", "relationship-type"],
+            "properties": {
+              "unique-id": {"const": "access-loan"},
+              "relationship-type": {"$ref": "#/$defs/loan-access"}
+            }
+          }
+        }
+      ]
+    },
+    "controls": {
+      "type": "object",
+      "required": ["HOLD-01"],
+      "properties": {
+        "HOLD-01": {
+          "type": "object",
+          "required": ["requirements"],
+          "properties": {
+            "requirements": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["requirement-url", "config"],
+                "properties": {
+                  "requirement-url": {"const": "pickup.requirement.json"},
+                  "config": {"type": "object", "required": ["control-id"], "properties": {"control-id": {"const": "HOLD-01"}}}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ownership": {"const": {"interacts": {"actor": "policy-owner", "nodes": ["desk"]}}},
+    "handover": {"const": {"interacts": {"actor": "reader", "nodes": ["desk"]}}},
+    "loan-access": {
+      "type": "object",
+      "required": ["connects"],
+      "properties": {
+        "connects": {
+          "type": "object",
+          "required": ["source", "destination"],
+          "properties": {
+            "source": {"const": {"node": "desk"}},
+            "destination": {"const": {"node": "loans"}}
+          }
+        }
+      }
+    }
+  }
+}

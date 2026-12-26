@@ -17,6 +17,10 @@ expires? Try the [offline exercise](skills/arch4agents/references/try-it.md)
 with a text editor. It includes the policy, proposal and a worked review.
 You need no account, hosted service or AI.
 
+Then [trace the library rule to a CALM test case](examples/library-pickup/README.md).
+Compare two handovers two seconds apart and see why a third still needs
+a decision. Read the model by hand or look up a case with Python.
+
 For an agent, [link the whole skill folder](skills/arch4agents/references/try-it.md#install-update-or-remove)
 from a clean, trusted checkout reserved for the installed version.
 Use separate worktrees for development. You can also copy the

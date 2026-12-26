@@ -74,6 +74,9 @@ The explanation gives the rationale. The specification holds the agreed
 outcomes. A reviewer can follow an ID from one to the other without
 maintaining a second copy of every case.
 
+Try [the library example](../examples/library-pickup/README.md) to trace
+`HOLD-01/after` to an approved clause. The exact deadline is still open.
+
 ## How much evidence does a rule need?
 
 Choose a [level of formalization](formalization.md) **per rule**. A written
