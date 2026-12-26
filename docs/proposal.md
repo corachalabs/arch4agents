@@ -74,6 +74,10 @@ The explanation gives the rationale. The specification holds the agreed
 outcomes. A reviewer can follow an ID from one to the other without
 maintaining a second copy of every case.
 
+Trace [`ORDER-01/timeout`](../examples/multibroker/README.md) to the
+customer's purchase limit. Compare a silent broker with one that has
+definitively rejected the order. Who to notify after an hour remains open.
+
 ## How much evidence does a rule need?
 
 Choose a [level of formalization](formalization.md) **per rule**. A written

@@ -103,7 +103,8 @@ CALM example and product checks for their respective owners.
    from a clean archive. Record its checksum and both repository revisions.
    Use public files and disposable data. Keep live boards untouched.
 2. Use the [guide](review-guide.md) without AI to compare both timelines.
-   Retrieve a case by ID from the [local CALM example](https://github.com/corachalabs/arch4agents/issues/3).
+   Practice looking up a case by ID in the [two-broker example](../examples/multibroker/README.md).
+   Compare the pilot's claim cases with the board tests and record which tests ran.
    Repeat with the skill. Compare the source, scope, actor, event, agreed
    effects and open questions. Both paths should flag the weakened
    claim rule. The explanations can differ in wording.

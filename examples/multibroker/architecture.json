@@ -1,0 +1,134 @@
+{
+  "$schema": "https://calm.finos.org/release/1.3/meta/calm.json",
+  "title": "One purchase, two brokers",
+  "description": "A customer authorizes one share. The platform decides whether it may send a replacement order when Broker A falls silent.",
+  "nodes": [
+    {
+      "unique-id": "policy-owner",
+      "node-type": "actor",
+      "name": "Alice",
+      "description": "Approves the purchase policy and any exceptions."
+    },
+    {
+      "unique-id": "customer",
+      "node-type": "actor",
+      "name": "Customer",
+      "description": "Specifies the instrument, quantity and limit price for one purchase."
+    },
+    {
+      "unique-id": "platform",
+      "node-type": "system",
+      "name": "Trading platform",
+      "description": "Reserves shares before submission, checks unresolved attempts and decides whether another order is allowed."
+    },
+    {
+      "unique-id": "journal",
+      "node-type": "database",
+      "name": "Order journal",
+      "description": "Keeps the authorization, exclusive claims, attempts and confirmed fills for each instruction across restarts."
+    },
+    {
+      "unique-id": "broker-a",
+      "node-type": "system",
+      "name": "Broker A",
+      "description": "Receives the first order and reports its status and fills."
+    },
+    {
+      "unique-id": "broker-b",
+      "node-type": "system",
+      "name": "Broker B",
+      "description": "Accepts orders independently of Broker A and cannot see its fills."
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "set-policy",
+      "relationship-type": {"interacts": {"actor": "policy-owner", "nodes": ["platform"]}},
+      "description": "Alice sets the rule for all attempts on one instruction."
+    },
+    {
+      "unique-id": "authorize-purchase",
+      "relationship-type": {"interacts": {"actor": "customer", "nodes": ["platform"]}},
+      "description": "The customer authorizes a purchase through either broker."
+    },
+    {
+      "unique-id": "record-attempt",
+      "relationship-type": {"connects": {"source": {"node": "platform"}, "destination": {"node": "journal"}}},
+      "description": "Workers claim quantity atomically and recover earlier decisions from the same journal."
+    },
+    {
+      "unique-id": "order-a",
+      "relationship-type": {"connects": {"source": {"node": "platform"}, "destination": {"node": "broker-a"}}},
+      "description": "Submit the first order and check its outcome using the original attempt ID."
+    },
+    {
+      "unique-id": "order-b",
+      "relationship-type": {"connects": {"source": {"node": "platform"}, "destination": {"node": "broker-b"}}},
+      "description": "Submit a replacement only within the remaining authorization."
+    }
+  ],
+  "controls": {
+    "ORDER-01": {
+      "description": "Keep all attempts within one purchase authorization.",
+      "requirements": [
+        {
+          "requirement-url": "order.requirement.json",
+          "config": {
+            "control-id": "ORDER-01",
+            "name": "One purchase across both brokers",
+            "description": "Count confirmed fills and reserve the quantity of each unresolved attempt, including possible unreported fills. Silence releases nothing.",
+            "owners": ["policy-owner"],
+            "source": {
+              "path": "policy-v1.md",
+              "revision": "c2bef184a957099d42600b8315d9a543a799413b",
+              "clause": "ORDER-01"
+            },
+            "scope": "One valid instruction to buy one AAPL share at up to USD 200 through either broker. All attempts and workers share that limit.",
+            "review-policy": "Required. Alice must approve any change or exception. A proposal leaves policy v1 in force.",
+            "cases": {
+              "success": {
+                "given": {"attempt-a": "submitted", "shares": 1},
+                "when": {"event": "fill-confirmed", "price-usd": 199},
+                "then": {"confirmed-shares": 1, "reserved-at-a": 0, "max-new-orders": 0, "reconcile-a": false}
+              },
+              "rejected": {
+                "given": {"attempt-a": "submitted", "shares": 1},
+                "when": {"event": "final-rejection", "filled-shares": 0},
+                "then": {"confirmed-shares": 0, "reserved-at-a": 0, "max-new-orders": 1, "reconcile-a": false}
+              },
+              "timeout": {
+                "given": {"attempt-a": "submitted", "shares": 1},
+                "when": {"event": "no-response", "elapsed-seconds": 2},
+                "then": {"confirmed-shares": 0, "reserved-at-a": 1, "max-new-orders": 0, "reconcile-a": true}
+              },
+              "late-confirmation": {
+                "given": {"attempt-a": "unresolved", "shares": 1},
+                "when": {"event": "fill-confirmed", "price-usd": 199},
+                "then": {"confirmed-shares": 1, "reserved-at-a": 0, "max-new-orders": 0, "reconcile-a": false}
+              },
+              "restart": {
+                "given": {"attempt-a": "unresolved", "shares": 1},
+                "when": {"event": "platform-restarted"},
+                "then": {"confirmed-shares": 0, "reserved-at-a": 1, "max-new-orders": 0, "reconcile-a": true}
+              },
+              "concurrent-retry": {
+                "given": {"attempt-a": "rejected-without-fills", "shares": 1},
+                "when": {"event": "competing-retries", "workers": 2},
+                "then": {"confirmed-shares": 0, "reserved-at-a": 0, "max-new-orders": 1, "reconcile-a": false}
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "open-question": {
+      "id": "ORDER-01/prolonged-outage",
+      "owner": "policy-owner",
+      "question": "After an hour without a final status from A, who should be notified?",
+      "proposal": "Notify the customer and ask an operator to investigate the original attempt.",
+      "status": "pending"
+    }
+  }
+}
