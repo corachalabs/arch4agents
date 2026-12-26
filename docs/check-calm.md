@@ -8,22 +8,22 @@ Does that number respect the customer's authorization?
 ## Run the same checks as GitHub Actions
 
 Use a full Git clone of Arch4Agents with Node.js 24.13.0,
-[pnpm](https://pnpm.io/installation) 10.25.0 and Python 3.11+ available
-as `python3`. Run these commands from the repository root.
+[pnpm](https://pnpm.io/installation) 10.25.0. Run these commands from
+the repository root.
 
 ```sh
-pnpm --dir tools/calm install --frozen-lockfile --ignore-scripts
-pnpm --dir tools/calm test
+pnpm run setup
+pnpm run test:calm
 ```
 
-The workflow reads the pnpm version from [package.json](../tools/calm/package.json).
-Setup installs FINOS CALM CLI 1.76.1 and its dependencies from
-[pnpm-lock.yaml](../tools/calm/pnpm-lock.yaml) without running install scripts.
+The workflow reads the pnpm version from [package.json](../package.json).
+Setup installs [Vitest and development tools](../pnpm-lock.yaml) and
+[FINOS CALM CLI 1.76.1](../tools/calm/pnpm-lock.yaml) without running
+dependency install scripts.
 The checks change only temporary copies. They use the CLI's bundled CALM
 1.3 schemas and the example's local files. They need no AI,
-proof assistant, broker account or CALM Hub. The Python reader uses the
-standard library. Installing the standalone skill requires none of these
-checks.
+proof assistant, broker account or CALM Hub. The reader runs with Node.js
+alone. The standalone skill requires none of these checks.
 
 Expect eight passing tests. A passing challenge means the check caught
 the intended problem in a disposable copy. The submitted model must
@@ -43,23 +43,23 @@ To run just the [FINOS CALM validation](https://calm.finos.org/calm-cli/validate
 after setup, use the following command.
 
 ```sh
-node tools/calm/validate.mjs examples/multibroker
+node tools/calm/validate.ts examples/multibroker
 ```
 
-The [runner](../tools/calm/validate.mjs) invokes the locked CLI with
+The [runner](../tools/calm/validate.ts) invokes the locked CLI with
 `validate --strict -p pattern.json -a architecture.json -f json` in the
 model directory. It uses a temporary home and an empty list of permitted
 remote hosts. A clean report has zero errors and warnings.
 
 In a copy, delete `max-new-orders` from the `then` object of
-`ORDER-01/timeout`. The [test](../tools/calm/multibroker.test.mjs)
+`ORDER-01/timeout`. The [test](../tools/calm/multibroker.test.ts)
 requires one `control-requirement-validation` error at
 `/controls/ORDER-01/requirements/0/config/cases/timeout/then` naming
 the missing property. Removing `order.requirement.json` instead makes
 the check **inconclusive**. The exit code alone cannot distinguish
 these two failures.
 
-The full suite also asks the [Python reader](../examples/multibroker/read_case.py)
+The full suite also asks the [TypeScript reader](../examples/multibroker/read-case.ts)
 to resolve the case once. This catches duplicate keys that an ordinary
 JSON parser can silently collapse.
 
@@ -98,18 +98,21 @@ checks exercise a specification. No trading platform runs here.
 
 ## Use your own model
 
-1. Keep the [tool directory](../tools/calm) with its manifest and
-   `pnpm-lock.yaml` in your project and run the same setup command.
-   The structural check needs only Node.js and pnpm. The Python reader
-   and historical Git references belong to the example.
+1. Copy [validate.ts](../tools/calm/validate.ts), its
+   [manifest](../tools/calm/package.json) and
+   [lockfile](../tools/calm/pnpm-lock.yaml) into `tools/calm` in your project.
+   Run `pnpm --dir tools/calm install --frozen-lockfile --ignore-scripts`.
+   The structural check needs only Node.js, pnpm and that local CLI.
+   The reader, Vitest and historical Git references belong to the example.
 2. Put `architecture.json`, `pattern.json` and the local requirements
    they reference in your model directory. For example, run
-   `node tools/calm/validate.mjs design/orders` from your project root.
+   `node tools/calm/validate.ts design/orders` from your project root.
    Start with reviewed, local files. The remote host setting is not a
    sandbox for untrusted input.
-3. Copy the [workflow](../.github/workflows/calm.yml) and replace the
-   last `run` command with your model check. Rename the job and select
-   your default branch. Full history is only needed for history-based
+3. Copy the [workflow](../.github/workflows/calm.yml). Set
+   `package_json_file` to `tools/calm/package.json`. Replace the two
+   `run` commands with the install and model check from steps 1 and 2.
+   Rename the job and select your default branch. Full history is only needed for history-based
    checks. Use public sample data on public runners. Keep sensitive
    material within your own approved environment.
 4. To add a challenge, choose one decision, its owner and an independent

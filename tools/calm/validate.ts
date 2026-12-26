@@ -1,34 +1,46 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { type SpawnSyncReturns, spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-// Older Node versions silently skip the command when import.meta.main is undefined.
-if (typeof import.meta.main !== "boolean") {
-  throw new Error("Inconclusive. Use Node.js 24.13.0 for the CALM checks.");
+interface Diagnostic {
+  message: string;
+  code?: string;
+  severity?: string;
+  source?: string;
+  path?: string;
+  schemaPath?: string;
+}
+
+interface CalmReport {
+  hasErrors: boolean;
+  hasWarnings: boolean;
+  jsonSchemaValidationOutputs: Diagnostic[];
+  spectralSchemaValidationOutputs: Diagnostic[];
 }
 
 function localCli() {
   const pkg = join(import.meta.dirname, "node_modules/@finos/calm-cli");
-  const expected = JSON.parse(readFileSync(new URL("package.json", import.meta.url)))
+  const expected = JSON.parse(readFileSync(new URL("package.json", import.meta.url), "utf8"))
     .devDependencies["@finos/calm-cli"];
   try {
-    const installed = JSON.parse(readFileSync(join(pkg, "package.json")));
+    const installed = JSON.parse(readFileSync(join(pkg, "package.json"), "utf8"));
     if (installed.version === expected) return join(pkg, installed.bin.calm);
   } catch (error) {
-    if (error.code !== "ENOENT") throw error;
+    if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
   }
   throw new Error(
     `Inconclusive. Install FINOS CALM CLI ${expected} with pnpm --dir tools/calm install --frozen-lockfile --ignore-scripts.`,
   );
 }
 
-function readReport({ stdout, stderr, status, error }) {
-  if (error || ![0, 1].includes(status) || !stdout?.trim()) {
+function readReport({ stdout, stderr, status, error }: SpawnSyncReturns<string>) {
+  if (error || (status !== 0 && status !== 1) || !stdout?.trim()) {
     throw new Error(`Inconclusive. No usable CALM report. ${error ?? stderr}`);
   }
-  let report;
+  let report: CalmReport;
   try {
     report = JSON.parse(stdout);
   } catch (cause) {
@@ -43,6 +55,7 @@ function readReport({ stdout, stderr, status, error }) {
   assert.equal(typeof hasErrors, "boolean");
   assert.equal(typeof hasWarnings, "boolean");
   assert.equal(status, hasErrors || hasWarnings ? 1 : 0);
+  assert.ok(Array.isArray(schema) && Array.isArray(spectral));
   for (const issue of [...schema, ...spectral]) {
     if (/ENOENT|EACCES|Could not load requirement schema/.test(issue.message)) {
       throw new Error(`Inconclusive. ${issue.message}`);
@@ -52,7 +65,7 @@ function readReport({ stdout, stderr, status, error }) {
 }
 
 // Keep the caller's CALM Hub, authentication and remote host settings out of the run.
-export function validate(directory) {
+export function validate(directory: string) {
   const cli = localCli();
   const home = mkdtempSync(join(tmpdir(), "calm-home-"));
   try {
@@ -73,7 +86,7 @@ export function validate(directory) {
   }
 }
 
-export function requireValid(directory) {
+export function requireValid(directory: string) {
   assert.deepEqual(validate(directory), {
     hasErrors: false,
     hasWarnings: false,
@@ -82,8 +95,15 @@ export function requireValid(directory) {
   });
 }
 
-if (import.meta.main) {
-  if (process.argv.length !== 3) throw new Error("Usage: node validate.mjs MODEL_DIRECTORY");
-  requireValid(resolve(process.argv[2]));
+// Some loaders omit import.meta.main. A direct invocation must never silently skip validation.
+if (
+  import.meta.main ??
+  (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url))
+) {
+  const directory = process.argv[2];
+  if (process.argv.length !== 3 || !directory) {
+    throw new Error("Usage: node validate.ts MODEL_DIRECTORY");
+  }
+  requireValid(resolve(directory));
   console.log("L1 passed. FINOS CALM reported no errors or warnings.");
 }

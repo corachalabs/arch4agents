@@ -1,9 +1,8 @@
 {
-  "format": ["python", "javascript"],
-  "formatsExts": {"python": ["py", "pyi"], "javascript": ["js", "mjs"]},
+  "format": ["typescript"],
   "minTokens": 45,
   "minLines": 5,
-  "ignore": ["**/.venv/**", "**/node_modules/**", "**/__pycache__/**"],
+  "ignore": ["**/node_modules/**"],
   "threshold": 0,
   "reporters": ["console"]
 }

@@ -1,6 +1,6 @@
 {
   "files": {
-    "includes": ["**/*.js", "**/*.mjs", "!!**/node_modules", "!!**/.venv"]
+    "includes": ["**/*.ts", "!!**/node_modules"]
   },
   "formatter": {
     "indentStyle": "space",
