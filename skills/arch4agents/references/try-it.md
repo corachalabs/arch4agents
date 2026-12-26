@@ -7,12 +7,16 @@ folder is self-contained. No installation, account, network access or
 command-line tool is needed for the manual review.
 
 **Prefer a directory symlink** when your system and agent support it.
-Choose a trusted checkout you intend to keep. Link the entire folder
-so the references, metadata and [license](../LICENSE) stay together.
+Link the entire folder so the references, metadata and
+[license](../LICENSE) stay together. Reserve a trusted checkout of
+`main` for the installed version. Develop in separate Git worktrees
+and try unreleased changes in an isolated agent environment.
 
 On macOS or Linux, start in the repository root. This example uses the
 Codex user skills directory. For another host, set `dir` to its skills
 directory. Check for another installation under the same name first.
+Verify that `origin` is the remote you trust. The check below uses
+your local record of `origin/main` and makes no network request.
 
 ```sh
 (
@@ -22,6 +26,14 @@ directory. Check for another installation under the same name first.
   dest="$dir/arch4agents"
   if [ ! -f "$src/SKILL.md" ]; then
     echo "Run this from the Arch4Agents checkout." >&2
+    exit 1
+  fi
+  branch=$(git branch --show-current) || exit 1
+  head=$(git rev-parse --verify HEAD) || exit 1
+  upstream=$(git rev-parse --verify refs/remotes/origin/main) || exit 1
+  changes=$(git status --porcelain --untracked-files=normal) || exit 1
+  if [ "$branch" != main ] || [ "$head" != "$upstream" ] || [ -n "$changes" ]; then
+    echo "Use a clean main checkout matching origin/main." >&2
     exit 1
   fi
   if [ -e "$dest" ] || [ -L "$dest" ]; then
@@ -34,9 +46,12 @@ directory. Check for another installation under the same name first.
 )
 ```
 
-Update the checkout to a reviewed revision to pick up changes without
-recopying. The link never fetches updates. It also exposes uncommitted
-edits and branch switches. To uninstall, inspect the target with
+The link follows the directory, including uncommitted edits. Keep
+that checkout clean and on `main`. To update, fetch from the trusted
+remote, verify the intended commit and fast-forward only. Check
+the installed version and refresh discovery. The link never fetches.
+
+To uninstall, inspect the target with
 `readlink "$HOME/.agents/skills/arch4agents"`. If it is the intended
 link, remove just that link with `unlink "$HOME/.agents/skills/arch4agents"`.
 Relink to a trusted replacement before retiring the checkout.

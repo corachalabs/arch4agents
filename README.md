@@ -18,8 +18,8 @@ with a text editor. It includes the policy, proposal and a worked review.
 You need no account, hosted service or AI.
 
 For an agent, [link the whole skill folder](skills/arch4agents/references/try-it.md#install-update-or-remove)
-from a trusted checkout when your system and agent support symbolic
-links. The installed skill follows local changes. You can also copy the
+from a clean, trusted checkout reserved for the installed version.
+Use separate worktrees for development. You can also copy the
 folder or have the agent read [SKILL.md](skills/arch4agents/SKILL.md)
 directly. Give it the approved rules separately from the design.
 
