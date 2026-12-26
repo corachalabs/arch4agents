@@ -99,7 +99,7 @@ CALM example and product checks for their respective owners.
 
 ## How to accept alpha.1
 
-1. Install the [standalone skill](https://github.com/corachalabs/arch4agents/issues/2)
+1. Install the [standalone skill](../skills/arch4agents/references/try-it.md#install-update-or-remove)
    from a clean archive. Record its checksum and both repository revisions.
    Use public files and disposable data. Keep live boards untouched.
 2. Use the [guide](review-guide.md) without AI to compare both timelines.
