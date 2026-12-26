@@ -12,14 +12,14 @@ You can follow the same steps by hand or with an agent of your choice.
 
 ## Try a review
 
-Can a reader collect a reserved book at the exact instant the hold
-expires? Try the [offline exercise](skills/arch4agents/references/try-it.md)
-with a text editor. It includes the policy, proposal and a worked review.
-You need no account, hosted service or AI.
+A customer wants one share. The first broker stops responding. Can the
+platform try a second broker? [Review the two-broker example](examples/multibroker/README.md)
+and trace the decision from the customer's authorization to a CALM test
+case. Read it by hand or look up a case with Python.
 
-Then [trace the library rule to a CALM test case](examples/library-pickup/README.md).
-Compare two handovers two seconds apart and see why a third still needs
-a decision. Read the model by hand or look up a case with Python.
+The [standalone skill exercise](skills/arch4agents/references/try-it.md)
+uses a separate library scenario. Both examples work offline with a
+text editor, without an account or AI.
 
 For an agent, [link the whole skill folder](skills/arch4agents/references/try-it.md#install-update-or-remove)
 from a clean, trusted checkout reserved for the installed version.

@@ -103,7 +103,7 @@ CALM example and product checks for their respective owners.
    from a clean archive. Record its checksum and both repository revisions.
    Use public files and disposable data. Keep live boards untouched.
 2. Use the [guide](review-guide.md) without AI to compare both timelines.
-   Practice looking up a case by ID in the [library example](../examples/library-pickup/README.md).
+   Practice looking up a case by ID in the [two-broker example](../examples/multibroker/README.md).
    Compare the pilot's claim cases with the board tests and record which tests ran.
    Repeat with the skill. Compare the source, scope, actor, event, agreed
    effects and open questions. Both paths should flag the weakened

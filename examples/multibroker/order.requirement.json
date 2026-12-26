@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:arch4agents:multibroker:order:v1",
+  "title": "Purchase test specification",
+  "type": "object",
+  "required": ["control-id", "name", "description", "owners", "source", "scope", "review-policy", "cases"],
+  "properties": {
+    "control-id": {"const": "ORDER-01"},
+    "name": {"$ref": "#/$defs/text"},
+    "description": {"$ref": "#/$defs/text"},
+    "owners": {"const": ["policy-owner"]},
+    "source": {
+      "type": "object",
+      "required": ["path", "revision", "clause"],
+      "properties": {
+        "path": {"const": "policy-v1.md"},
+        "revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "clause": {"const": "ORDER-01"}
+      },
+      "additionalProperties": false
+    },
+    "scope": {"$ref": "#/$defs/text"},
+    "review-policy": {"$ref": "#/$defs/text"},
+    "cases": {
+      "type": "object",
+      "required": ["success", "rejected", "timeout", "late-confirmation", "restart", "concurrent-retry"],
+      "maxProperties": 6,
+      "additionalProperties": {"$ref": "#/$defs/case"}
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "case": {
+      "type": "object",
+      "required": ["given", "when", "then"],
+      "properties": {
+        "given": {
+          "type": "object",
+          "required": ["attempt-a", "shares"],
+          "properties": {
+            "attempt-a": {"enum": ["submitted", "unresolved", "rejected-without-fills"]},
+            "shares": {"const": 1}
+          },
+          "additionalProperties": false
+        },
+        "when": {
+          "type": "object",
+          "required": ["event"],
+          "oneOf": [
+            {
+              "properties": {"event": {"const": "fill-confirmed"}, "price-usd": {"type": "number", "exclusiveMinimum": 0, "maximum": 200}},
+              "required": ["price-usd"]
+            },
+            {
+              "properties": {"event": {"const": "final-rejection"}, "filled-shares": {"const": 0}},
+              "required": ["filled-shares"]
+            },
+            {
+              "properties": {"event": {"const": "no-response"}, "elapsed-seconds": {"type": "integer", "minimum": 1}},
+              "required": ["elapsed-seconds"]
+            },
+            {"properties": {"event": {"const": "platform-restarted"}}},
+            {
+              "properties": {"event": {"const": "competing-retries"}, "workers": {"type": "integer", "minimum": 2}},
+              "required": ["workers"]
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        "then": {
+          "type": "object",
+          "required": ["confirmed-shares", "reserved-at-a", "max-new-orders", "reconcile-a"],
+          "properties": {
+            "confirmed-shares": {"enum": [0, 1]},
+            "reserved-at-a": {"enum": [0, 1]},
+            "max-new-orders": {"enum": [0, 1]},
+            "reconcile-a": {"type": "boolean"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""List inline rules or read one agreed case from the library example."""
+"""List inline rules or read one agreed case from the adjacent CALM model."""
 
 import json
 import sys
@@ -48,7 +48,7 @@ def _inline_rules(model, question):
 def _read_case(rules, case_id):
     rule, _, key = case_id.partition("/")
     if not rule or not key or "/" in key:
-        raise ValueError("Expected a rule ID and case key such as HOLD-01/after")
+        raise ValueError("Expected a rule ID and case key such as ORDER-01/timeout")
     if rule not in rules or key not in rules[rule]["cases"]:
         raise ValueError(f"Unknown case {case_id!r}")
 

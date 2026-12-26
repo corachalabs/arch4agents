@@ -74,8 +74,9 @@ The explanation gives the rationale. The specification holds the agreed
 outcomes. A reviewer can follow an ID from one to the other without
 maintaining a second copy of every case.
 
-Try [the library example](../examples/library-pickup/README.md) to trace
-`HOLD-01/after` to an approved clause. The exact deadline is still open.
+Trace [`ORDER-01/timeout`](../examples/multibroker/README.md) to the
+customer's purchase limit. Compare a silent broker with one that has
+definitively rejected the order. Who to notify after an hour remains open.
 
 ## How much evidence does a rule need?
 

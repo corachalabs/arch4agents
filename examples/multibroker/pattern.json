@@ -1,0 +1,151 @@
+{
+  "$schema": "https://calm.finos.org/release/1.3/meta/calm.json",
+  "$id": "urn:arch4agents:multibroker:pattern:v1",
+  "title": "One purchase, two brokers",
+  "description": "Require a policy owner, a customer and a platform connected to a journal and two distinct brokers under one purchase rule.",
+  "type": "object",
+  "required": ["nodes", "relationships", "controls"],
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "allOf": [
+        {
+          "contains": {
+            "required": ["unique-id", "node-type"],
+            "properties": {"unique-id": {"const": "policy-owner"}, "node-type": {"const": "actor"}}
+          }
+        },
+        {
+          "contains": {
+            "required": ["unique-id", "node-type"],
+            "properties": {"unique-id": {"const": "customer"}, "node-type": {"const": "actor"}}
+          }
+        },
+        {
+          "contains": {
+            "required": ["unique-id", "node-type"],
+            "properties": {"unique-id": {"const": "platform"}, "node-type": {"const": "system"}}
+          }
+        },
+        {
+          "contains": {
+            "required": ["unique-id", "node-type"],
+            "properties": {"unique-id": {"const": "journal"}, "node-type": {"const": "database"}}
+          }
+        },
+        {
+          "contains": {
+            "required": ["unique-id", "node-type"],
+            "properties": {"unique-id": {"const": "broker-a"}, "node-type": {"const": "system"}}
+          }
+        },
+        {
+          "contains": {
+            "required": ["unique-id", "node-type"],
+            "properties": {"unique-id": {"const": "broker-b"}, "node-type": {"const": "system"}}
+          }
+        }
+      ]
+    },
+    "relationships": {
+      "type": "array",
+      "allOf": [
+        {
+          "contains": {
+            "required": ["unique-id", "relationship-type"],
+            "properties": {
+              "unique-id": {"const": "set-policy"},
+              "relationship-type": {"$ref": "#/$defs/set-policy"}
+            }
+          }
+        },
+        {
+          "contains": {
+            "required": ["unique-id", "relationship-type"],
+            "properties": {
+              "unique-id": {"const": "authorize-purchase"},
+              "relationship-type": {"$ref": "#/$defs/authorize-purchase"}
+            }
+          }
+        },
+        {
+          "contains": {
+            "required": ["unique-id", "relationship-type"],
+            "properties": {
+              "unique-id": {"const": "record-attempt"},
+              "relationship-type": {"$ref": "#/$defs/record-attempt"}
+            }
+          }
+        },
+        {
+          "contains": {
+            "required": ["unique-id", "relationship-type"],
+            "properties": {
+              "unique-id": {"const": "order-a"},
+              "relationship-type": {"$ref": "#/$defs/order-a"}
+            }
+          }
+        },
+        {
+          "contains": {
+            "required": ["unique-id", "relationship-type"],
+            "properties": {
+              "unique-id": {"const": "order-b"},
+              "relationship-type": {"$ref": "#/$defs/order-b"}
+            }
+          }
+        }
+      ]
+    },
+    "controls": {
+      "type": "object",
+      "required": ["ORDER-01"],
+      "properties": {
+        "ORDER-01": {
+          "type": "object",
+          "required": ["requirements"],
+          "properties": {
+            "requirements": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["requirement-url", "config"],
+                "properties": {
+                  "requirement-url": {"const": "order.requirement.json"},
+                  "config": {"type": "object", "required": ["control-id"], "properties": {"control-id": {"const": "ORDER-01"}}}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "set-policy": {"const": {"interacts": {"actor": "policy-owner", "nodes": ["platform"]}}},
+    "authorize-purchase": {"const": {"interacts": {"actor": "customer", "nodes": ["platform"]}}},
+    "record-attempt": {
+      "type": "object",
+      "required": ["connects"],
+      "properties": {
+        "connects": {"const": {"source": {"node": "platform"}, "destination": {"node": "journal"}}}
+      }
+    },
+    "order-a": {
+      "type": "object",
+      "required": ["connects"],
+      "properties": {
+        "connects": {"const": {"source": {"node": "platform"}, "destination": {"node": "broker-a"}}}
+      }
+    },
+    "order-b": {
+      "type": "object",
+      "required": ["connects"],
+      "properties": {
+        "connects": {"const": {"source": {"node": "platform"}, "destination": {"node": "broker-b"}}}
+      }
+    }
+  }
+}
