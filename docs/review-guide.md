@@ -71,6 +71,10 @@ describes one scenario and its observable result. A **test specification**
 collects the agreed rules and their cases. It can exist before any product
 code does.
 
+Use Given, When and Then as writing prompts. A Markdown list or table
+is enough. The proposed [Gherkin adapter](ports-and-adapters.md#what-if-someone-edits-a-gherkin-scenario)
+would let a team exchange scenarios with its existing tools.
+
 For a structural constraint, record the affected elements and the check
 that would detect a forbidden relationship. For a behavior, copy this
 outline for one decision. Add a case for the normal path and

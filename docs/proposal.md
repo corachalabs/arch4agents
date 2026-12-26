@@ -121,6 +121,11 @@ rules, inspecting a case and checking a proposal. Readers and checkers
 must preserve source references and explain gaps. A team could keep its
 own test framework and use the same operations without AI.
 
+The [four responsibilities](ports-and-adapters.md#four-responsibilities)
+separate architecture, knowledge, behavior specification and verification.
+For example, a team could [review an edited Gherkin scenario](ports-and-adapters.md#what-if-someone-edits-a-gherkin-scenario)
+without changing the approved case or running a test.
+
 The harness would [select context for a decision](ports-and-adapters.md#select-context-without-narrowing-the-review)
 before drafting. The independent review still checks the full set of
 applicable obligations. If a summary misses a rule, the reviewer must
@@ -176,7 +181,8 @@ keeps the method independent of the pilot's domain.
 
 Experiments outside the milestones include
 [evaluating RDF, OWL and SHACL alongside CALM](https://github.com/corachalabs/arch4agents/issues/15),
-[a visual comparison](https://github.com/corachalabs/arch4agents/issues/16)
+[a visual comparison](https://github.com/corachalabs/arch4agents/issues/16),
+[an optional Gherkin adapter](https://github.com/corachalabs/arch4agents/issues/19)
 and [read-only access through the Model Context Protocol (MCP)](https://github.com/corachalabs/arch4agents/issues/17).
 
 ## First pilot

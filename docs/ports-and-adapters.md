@@ -33,13 +33,18 @@ ask by hand. The proposed [MCP adapter](https://github.com/corachalabs/arch4agen
 would support read-only lookup. None of these interfaces can approve an
 amendment. A proposal can be a file the author supplies for review.
 
-The core would ask adapters for three things.
+## Four responsibilities
 
-| Port | Contract | Example adapter |
+The same file can serve several purposes. A CALM control, for example,
+can hold the cases for a rule. The ports separate the questions we ask
+about that file. The examples below include tools we may evaluate.
+
+| Port | Contract | Candidate adapters |
 | --- | --- | --- |
-| Architecture | Read components, relationships, rules and cases from a specified revision. Preserve native IDs and source locations. | A reader for FINOS CALM. |
-| Knowledge | Resolve adopted entries and their scope from trusted sources. Distinguish approved declarations from inferred or related facts. | A local catalog reader. |
-| Verification | Check a named claim against identified inputs. Report the targets actually checked, result, evidence and limitations. | A model validator or a product test result reader. |
+| Architecture | Identify components, relationships and controls at a specific revision. Preserve native IDs and source locations. | FINOS CALM reader, or an RDF reader with an explicit architecture vocabulary. |
+| Knowledge | Resolve adopted entries and their scope. Distinguish approved declarations from related concepts and inferred facts. | Local catalog reader, [SKOS](https://www.w3.org/TR/skos-reference/) vocabulary reader or OWL reasoner. |
+| Behavior specification | Read a case by ID, present its conditions and outcome, and report proposed edits against the approved source. | CALM control reader, Markdown renderer or optional Gherkin adapter. |
+| Verification | Check a named claim and report coverage, inputs, results and limits. Keep model evidence separate from product runs. | SHACL validator, Quint explorer, Lean with Veil, or a test result reader. |
 
 Default to a plain answer about the decision. A script could request
 the same facts in JSON. An authorized reviewer could inspect the
@@ -52,7 +57,45 @@ An adapter must disclose unsupported constructs and any information
 lost in translation. If that gap affects a required claim, mark the
 check inconclusive. Keep the original artifact available to authorized
 reviewers. [Issue #15](https://github.com/corachalabs/arch4agents/issues/15)
-would test these contracts before introducing a shared representation.
+would evaluate RDF, OWL and SHACL against the same pilot.
+
+## What if someone edits a Gherkin scenario?
+
+The [pilot](kanban4agents-pilot.md#set-the-review-baseline) uses
+Given, When and Then in plain text. A team using behavior-driven
+development could try a [Gherkin](https://cucumber.io/docs/gherkin/reference/)
+export of that same case in a local `.feature` file.
+
+```gherkin
+Feature: Claiming a card
+  Scenario: CLAIM-01/race — Two workers claim one card
+    Given Alice and Bob have each previewed a claim on the same unowned card
+    When both try to apply their claims
+    Then exactly one claim succeeds
+    And the winner owns the card
+    And the card history contains only its creation and one claim
+```
+
+In the planned CALM example, the control remains the source of the
+approved case. A mapping would connect the export to its source
+revision, rule and case IDs, scope, owner, review policy and existing
+test links. A scenario title alone cannot establish that link.
+
+| What the reviewer imports | Expected result |
+| --- | --- |
+| The unchanged export | Resolve the original case and report no change. |
+| An edit allowing both claims to succeed | Show the change to the policy owner as a proposed amendment. Two successes violate the approved rule even if only one owner remains. |
+| A missing case, ambiguous link, stale revision or unsupported step | Identify the gap at its source. Leave the comparison unresolved and the approved case in force. |
+
+Read the file as data. Importing it must leave the baseline, test links
+and past results untouched. Parsing a scenario, matching it to
+[step definitions](https://cucumber.io/docs/cucumber/step-definitions/)
+and running a test are separate events. Only a recorded run can tell us
+what happened on a product revision.
+
+[Issue #19](https://github.com/corachalabs/arch4agents/issues/19) would
+compare this approach with using existing tests directly. The skill and
+CLI would work without Gherkin, Cucumber or another test runner.
 
 ## Select context without narrowing the review
 
