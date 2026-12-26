@@ -1,0 +1,33 @@
+name: Check CALM example
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  calm:
+    name: Validate CALM and challenge ORDER-01
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The approved rule and cases come from earlier, pinned revisions.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.13.0"
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: tools/calm/package.json
+      - name: Install the locked FINOS CALM CLI
+        run: pnpm --dir tools/calm install --frozen-lockfile --ignore-scripts
+      - name: Check the model and challenge the timeout decision
+        run: pnpm --dir tools/calm test
