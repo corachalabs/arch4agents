@@ -111,14 +111,8 @@ It reports what the model says. Verify the source separately.
 - These failures return exit code 1 with a diagnostic on standard error
   and no JSON on standard output. Discard the copy after the check.
 
-For contributors changing the Python example, these optional checks
-use [uv](https://docs.astral.sh/uv/) from the repository root.
-
-```sh
-uvx ruff@0.17.8 format --target-version py311 --check examples/multibroker/read_case.py
-uvx ruff@0.17.8 check --target-version py311 examples/multibroker/read_case.py
-uvx jscpd@5.4.4 --format python --min-lines 5 --min-tokens 45 --threshold 0 .
-```
+Contributors can [run the reader regressions and code checks](../../docs/development.md)
+from the repository root. The standalone reader needs no development tools.
 
 ## What the files establish
 

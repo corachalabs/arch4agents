@@ -35,7 +35,8 @@ function readReport({ stdout, stderr, status, error }) {
     throw new Error("Inconclusive. Expected a JSON report from CALM.", { cause });
   }
   const {
-    hasErrors, hasWarnings,
+    hasErrors,
+    hasWarnings,
     jsonSchemaValidationOutputs: schema,
     spectralSchemaValidationOutputs: spectral,
   } = report;
@@ -56,14 +57,16 @@ export function validate(directory) {
   const home = mkdtempSync(join(tmpdir(), "calm-home-"));
   try {
     writeFileSync(join(home, ".calm.json"), '{"allowedRemoteHosts":[]}');
-    const result = spawnSync(process.execPath, [
-      cli, "validate", "--strict", "-p", "pattern.json", "-a", "architecture.json", "-f", "json",
-    ], {
-      cwd: directory,
-      env: { HOME: home, USERPROFILE: home, SystemRoot: process.env.SystemRoot },
-      encoding: "utf8",
-      timeout: 30_000,
-    });
+    const result = spawnSync(
+      process.execPath,
+      [cli, "validate", "--strict", "-p", "pattern.json", "-a", "architecture.json", "-f", "json"],
+      {
+        cwd: directory,
+        env: { HOME: home, USERPROFILE: home, SystemRoot: process.env.SystemRoot },
+        encoding: "utf8",
+        timeout: 30_000,
+      },
+    );
     return readReport(result);
   } finally {
     rmSync(home, { recursive: true, force: true });
@@ -72,7 +75,10 @@ export function validate(directory) {
 
 export function requireValid(directory) {
   assert.deepEqual(validate(directory), {
-    hasErrors: false, hasWarnings: false, schema: [], spectral: [],
+    hasErrors: false,
+    hasWarnings: false,
+    schema: [],
+    spectral: [],
   });
 }
 

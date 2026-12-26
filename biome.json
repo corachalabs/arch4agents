@@ -1,0 +1,10 @@
+{
+  "files": {
+    "includes": ["**/*.js", "**/*.mjs", "!!**/node_modules", "!!**/.venv"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
+  "linter": { "enabled": true }
+}

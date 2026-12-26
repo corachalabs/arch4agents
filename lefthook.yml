@@ -1,0 +1,4 @@
+pre-commit:
+  jobs:
+    - name: Check staged Python and JavaScript for style and duplication
+      run: python tools/check_staged.py

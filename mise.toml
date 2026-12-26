@@ -1,0 +1,23 @@
+[tools]
+uv = "0.13.9"
+node = "24.13.0"
+pnpm = "10.25.0"
+
+[tasks.setup]
+run = "python3 tools/quality.py setup"
+
+[tasks.format]
+run = "python3 tools/quality.py format"
+
+[tasks.lint]
+run = "python3 tools/quality.py lint"
+
+[tasks.test]
+run = "python3 tools/quality.py test"
+
+[tasks.check]
+run = "python3 tools/quality.py check"
+
+[tasks.semantic]
+description = "Inspect possible duplicates locally with an optional cached model"
+run = "uv run --locked jscpd --semantic --semantic-provider local --semantic-scope same --kind semantic ."

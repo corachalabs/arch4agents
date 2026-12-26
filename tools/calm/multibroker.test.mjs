@@ -15,7 +15,9 @@ const policy = "policy-v1.md";
 function approvedFile(revision, file) {
   try {
     return execFileSync("git", ["show", `${revision}:${example}/${file}`], {
-      cwd: root, encoding: "utf8", env: { ...process.env, GIT_NO_LAZY_FETCH: "1" },
+      cwd: root,
+      encoding: "utf8",
+      env: { ...process.env, GIT_NO_LAZY_FETCH: "1" },
     });
   } catch (cause) {
     throw new Error(`Inconclusive. Cannot read approved ${file} at ${revision}.`, { cause });
