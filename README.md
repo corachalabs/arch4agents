@@ -34,6 +34,8 @@ The project controls what can merge.
   tools and test evidence would fit together.
 - [Architectural harness](docs/architectural-harness.md) — try the same
   design under two policies and see what happens if a rule goes missing.
+- [Ports and Adapters](docs/ports-and-adapters.md) — how a designer can
+  ask about a queue and still discover the rules for publishing articles.
 - [Review guide](docs/review-guide.md) — questions and a template you can
   use with your own design, even before you choose a modeling format.
 - [Levels of formalization](docs/formalization.md) — how to choose between

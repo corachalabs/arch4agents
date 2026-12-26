@@ -11,6 +11,10 @@ designs the change. It gives a reviewer the same rules to check his
 proposal, even if Bob changes the policy file in his branch. The same
 separation applies when an AI agent drafts the design.
 
+When Bob asks about a queue, the harness must still find rules about
+publication. See [how the harness selects context](ports-and-adapters.md)
+and why the reviewer checks the baseline independently.
+
 ## Try the same design under two policies
 
 An editor approves revision 7. A typo fix creates revision 8. Bob's

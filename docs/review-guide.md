@@ -18,12 +18,16 @@ For a new design, label undecided rules as proposals.
 Try this request with a person or an agent.
 
 > List the rules that apply to this subsystem and the decisions I can
-> still make. Suggest a design within those limits. If a rule prevents
-> it, explain the trade-off and propose an amendment separately. Leave
-> the approved rules and their checks unchanged.
+> still make. For each rule, show why it applies and where I can check
+> it. Flag anything you could not inspect. Suggest a design within those
+> limits. If a rule prevents it, explain the trade-off and propose an
+> amendment separately. Leave the approved rules and checks unchanged.
 
-See the [publisher example](architectural-harness.md) for a review with
-and without a catalog.
+Compare the answer with the approved sources. Try [removing one rule
+from the answer](ports-and-adapters.md#try-the-boundary-cases) while
+keeping the baseline intact. Can the reviewer still catch the violation?
+The [publisher example](architectural-harness.md) works with or without
+a catalog.
 
 ## 1. Find the decision
 

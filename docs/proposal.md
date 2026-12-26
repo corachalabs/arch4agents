@@ -115,12 +115,17 @@ Further milestones would add three capabilities in the same repository.
 | Test result importer | Case-to-test links and results from a project's test runner | A report of what ran under which rules, what failed and which cases still lack evidence. |
 | Change review in continuous integration (CI) | Trusted baseline, proposed revision and available evidence | A list of changed obligations, broken test links and results that need refreshing. |
 
-The skill and CLI would share the same case lookup and validation rules.
-The project would supply trusted inputs independently of the files under
-review. A catalog reader resolves a selected entry. A format reader
-extracts what the design declares. A checker evaluates a specific claim.
-The report preserves the source and limits of each result. A project
-could keep its own test framework and adopt only the parts it needs.
+The [Ports and Adapters design](ports-and-adapters.md#ports-and-adapters)
+keeps format details behind operations such as finding the applicable
+rules, inspecting a case and checking a proposal. Readers and checkers
+must preserve source references and explain gaps. A team could keep its
+own test framework and use the same operations without AI.
+
+The harness would [select context for a decision](ports-and-adapters.md#select-context-without-narrowing-the-review)
+before drafting. The independent review still checks the full set of
+applicable obligations. If a summary misses a rule, the reviewer must
+be able to see the omission. Any effect on accuracy or token use needs
+to be measured.
 
 ## What counts as evidence?
 
@@ -169,8 +174,8 @@ is a research direction. The first four alphas require no pattern
 generator, state explorer or proof assistant. The publisher exercise
 keeps the method independent of the pilot's domain.
 
-Other experiments outside the milestones include
-[another architecture format](https://github.com/corachalabs/arch4agents/issues/15),
+Experiments outside the milestones include
+[evaluating RDF, OWL and SHACL alongside CALM](https://github.com/corachalabs/arch4agents/issues/15),
 [a visual comparison](https://github.com/corachalabs/arch4agents/issues/16)
 and [read-only access through the Model Context Protocol (MCP)](https://github.com/corachalabs/arch4agents/issues/17).
 
