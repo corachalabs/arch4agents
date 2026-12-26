@@ -6,15 +6,47 @@ Open [SKILL.md](../SKILL.md) in a text editor to work by hand. The
 folder is self-contained. No installation, account, network access or
 command-line tool is needed for the manual review.
 
-To use an agent that supports skills, copy the entire `arch4agents`
-folder into its skills directory. Check for `arch4agents/SKILL.md`
-directly inside that directory. Refresh skill discovery if needed.
-Otherwise, give the agent the file to read. Share only permitted inputs.
+**Prefer a directory symlink** when your system and agent support it.
+Choose a trusted checkout you intend to keep. Link the entire folder
+so the references, metadata and [license](../LICENSE) stay together.
 
-To update, keep a backup of local edits and replace the installed
-folder with a complete copy from a trusted revision. To remove it,
-remove only the installed copy. Refresh discovery after either change.
-The [license](../LICENSE) travels with the folder.
+On macOS or Linux, start in the repository root. This example uses the
+Codex user skills directory. For another host, set `dir` to its skills
+directory. Check for another installation under the same name first.
+
+```sh
+(
+  set -e
+  src="$(pwd -P)/skills/arch4agents"
+  dir="$HOME/.agents/skills"
+  dest="$dir/arch4agents"
+  if [ ! -f "$src/SKILL.md" ]; then
+    echo "Run this from the Arch4Agents checkout." >&2
+    exit 1
+  fi
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    echo "Inspect the existing installation at $dest." >&2
+    exit 1
+  fi
+  mkdir -p "$dir"
+  ln -s "$src" "$dest"
+  test -L "$dest" && test "$dest/SKILL.md" -ef "$src/SKILL.md"
+)
+```
+
+Update the checkout to a reviewed revision to pick up changes without
+recopying. The link never fetches updates. It also exposes uncommitted
+edits and branch switches. To uninstall, inspect the target with
+`readlink "$HOME/.agents/skills/arch4agents"`. If it is the intended
+link, remove just that link with `unlink "$HOME/.agents/skills/arch4agents"`.
+Relink to a trusted replacement before retiring the checkout.
+
+**Use a copy** for a fixed snapshot, an archive or a host that cannot
+follow links. Copy the complete `arch4agents` folder. Preserve local
+edits before replacing the installed copy to update it. Remove only
+that copy to uninstall. Refresh skill discovery after changes if needed.
+You can also give the agent [SKILL.md](../SKILL.md) to read directly.
+Share only permitted inputs.
 
 ## Try it with two inputs
 

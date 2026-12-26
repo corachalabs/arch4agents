@@ -17,10 +17,11 @@ expires? Try the [offline exercise](skills/arch4agents/references/try-it.md)
 with a text editor. It includes the policy, proposal and a worked review.
 You need no account, hosted service or AI.
 
-For an agent, copy the complete [arch4agents folder](skills/arch4agents/)
-to its skills directory or have it read [SKILL.md](skills/arch4agents/SKILL.md).
-The exercise includes update and removal instructions. Give the agent
-the approved rules separately from the design, then try this request.
+For an agent, [link the whole skill folder](skills/arch4agents/references/try-it.md#install-update-or-remove)
+from a trusted checkout when your system and agent support symbolic
+links. The installed skill follows local changes. You can also copy the
+folder or have the agent read [SKILL.md](skills/arch4agents/SKILL.md)
+directly. Give it the approved rules separately from the design.
 
 > Use Arch4Agents to review this proposal against the owner's baseline.
 > Show what is fixed, what I can still choose and one change that would
