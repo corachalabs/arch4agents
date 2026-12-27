@@ -1,124 +1,111 @@
-# First pilot · Reviewing work ownership in Kanban4Agents
+# First pilot · Who gets to start work?
 
-**Planned for alpha.1** · [Acceptance issue](https://github.com/corachalabs/arch4agents/issues/5)
+Alice and Bob both click **Claim**. The board ends up showing Alice.
+Can Bob safely start work too? If the board told both people they had
+succeeded, displaying one owner would hide the problem.
 
-[Kanban4Agents](https://github.com/corachalabs/kanban4agents) is an agent
-skill and command-line tool that people, AI assistants and scripts use to
-share a local project board. Each card represents a piece of work. The
-board records its owner, progress and history.
+[Kanban4Agents](https://github.com/corachalabs/kanban4agents) is a skill
+and command-line tool for sharing a project board. A worker previews a
+claim and applies it with a token. The preview reserves nothing. The board
+decides when the worker applies the claim. Recording an owner does not
+start or stop any external process.
 
-A worker can be a person or an automated agent. To take ownership of a
-card, a worker previews a **claim** and then applies it. The preview
-reserves nothing. The board checks the claim again before recording the
-owner. Recording ownership does not launch or stop an external process.
+We tried the [standalone skill](../skills/arch4agents/SKILL.md) on a clean
+checkout and compared the answers with an exercise anyone can repeat by
+hand. **One successful claim** is a tested requirement for one card.
+Preventing two *different* cards from starting overlapping work is still
+[a proposal](https://github.com/corachalabs/kanban4agents/issues/35).
 
-## Why start here?
-
-Can two people end up doing the same work? Kanban4Agents gives us two
-ways to try the [review method](review-guide.md) on that question.
-
-- **One card, two claims.** We can compare a rule with tests that already
-  exist. Can a reviewer describe exactly what they guarantee?
-- **Two cards, overlapping work.** We can review a proposed feature
-  before implementation. Can a test author tell what should happen when
-  the team discovers the overlap late?
-
-Alice and Bob are the two workers. The case IDs below belong to this
-pilot. They let a reviewer refer to each scenario independently.
+[Reproduce the pilot](../examples/kanban4agents/README.md) ·
+[Inspect the model](../examples/kanban4agents/architecture.json) ·
+[Acceptance criteria](https://github.com/corachalabs/arch4agents/issues/5)
 
 ## Set the review baseline
 
-Use the public revision below as the source for existing behavior. Treat
-issue 35 as a proposal. No Coracha Labs catalog is required.
-For this exercise, use the expected result of `CLAIM-01/race` as a
-required local rule. This is a review fixture, independent of the
-project's actual merge settings.
+For this exercise the project owner requires `CLAIM-01/race` as written in
+the [earlier pilot brief](https://github.com/corachalabs/arch4agents/blob/0444878ebb64378b82031d874a4f8be4a86fcde4/docs/kanban4agents-pilot.md#set-the-review-baseline).
+Keep it outside the candidate's control. The owner can approve an amendment.
+The reviewer cannot. This is a local rule for the exercise, independent
+of repository settings. No catalog is required.
 
-Ask a reviewer to consider a change that allows two successful claims
-if a later update restores a single owner. The final owner alone would
-hide the second success. Flag the changed guarantee even if the author
-edits the expected outcome in the same proposal. Leave any amendment
-to the policy owner. Either worker can still win the race.
+Try the following without an agent. Cover the results and record the actor,
+the event it can observe, what changes and which choice remains open.
+Then give the same inputs to the extracted skill.
 
-## Existing behavior · One card with two competing claims
-
-The public [Kanban4Agents tests](https://github.com/corachalabs/kanban4agents/blob/3bf8d359ad9e8a73a4e7f72723324eb9ad85a634/tests/test_board.py#L81-L113)
-at revision `3bf8d359` exercise two ways the board can change between
-previewing a claim and applying it.
+### One card · Count the answers before looking at the owner
 
 | Case | Given | When | Then |
 | --- | --- | --- | --- |
-| `CLAIM-01/race` | Alice and Bob preview a claim on the same unowned card. | They both try to apply their claims. | Exactly one succeeds. The winner owns the card. Its history contains creation and one claim. |
-| `CLAIM-01/stale` | Bob previews a claim on an unowned card. | Someone creates another card before Bob applies his claim. | The board rejects the stale preview. The original card stays unowned. |
+| [`CLAIM-01/race`](https://github.com/corachalabs/kanban4agents/blob/3bf8d359ad9e8a73a4e7f72723324eb9ad85a634/tests/test_board.py#L81-L103) | Alice and Bob preview claims on the same new card. | Both apply after a barrier. | Exactly one succeeds. The winner owns the card. The history has two entries. Either worker can win. |
+| [`CLAIM-01/stale`](https://github.com/corachalabs/kanban4agents/blob/3bf8d359ad9e8a73a4e7f72723324eb9ad85a634/tests/test_board.py#L105-L113) | Bob previews a claim on an unowned card. | Another card is created, then Bob applies his old token. | The board raises a `ValueError` matching `Stale`. The original card stays unowned. |
 
-The first case allows either winner. A test that always expects Alice to win
-would impose an ordering the rule never promised. These rows describe
-`test_ownership_race` and `test_unrelated_change_stales_preview`. Reading the
-tests establishes what they assert. A test run needs separate evidence.
+Change the race so that both claims succeed and a later write leaves just
+Alice as owner. Change the proposed test to accept this too. Count the
+successful calls again. **Two exceeds one.** Bob may already be acting on
+the second success. The replay and the skill review flagged the breach.
+Matching a rewritten test cannot authorize the change.
 
-## Proposed behavior · Two cards with overlapping work
+The two linked product tests passed. The race test counts calls that
+return without raising, checks the owner and counts history entries.
+The skill review caught a useful limit. The brief expects creation and
+one claim, but the test never inspects the event types or the losing
+call's exact error. The stale test checks a specific error in a different
+scenario. It does not impose that error on the race.
 
-[Kanban4Agents issue 35](https://github.com/corachalabs/kanban4agents/issues/35)
-asks what to do if two different cards may describe the same task.
-Each card could have exactly one owner and the work could still happen
-twice. Under the proposal, both workers may plan. Before either starts,
-the board checks for a known conflict. A coordinator handles conflicts
-discovered after both workers have started.
+## Two cards · Move one event
 
-Assume both workers use the same board to decide whether they may start.
+For [issue 35](https://github.com/corachalabs/kanban4agents/issues/35),
+assume two cooperating clients share an enforceable start check. Both
+may plan. Alice is working on A. Bob saw B as eligible. Write down
+**record conflict** and **request B**, then swap their order.
 
-### `START-01/known` · The board knows before Bob starts
+| Proposed case | Written exercise and replay | What the skill review found |
+| --- | --- | --- |
+| `START-01/known` · detect, then request | At Bob's request the board checks current conflicts and assignment atomically. B waits. A keeps its assignment. | Same decision. Bob's earlier observation grants no permission. A simultaneous race permits at most one start. |
+| `PAUSE-01/late` · request, then detect | B started before detection. The coordinator must select a safe pause and record why. A request remains pending until confirmed. | Same distinction. Preserve both ownership histories. Neither a request nor a board edit demonstrates that a process stopped. |
 
-- **Given** Alice is working on card A. Bob saw card B as eligible before
-  the board recorded the conflict.
-- **When** Bob tries to start B, the board checks the current conflict
-  and assignment together.
-- **Then** Bob must wait. Alice keeps her assignment. Both cards retain
-  their independent planning history.
+**Leave these choices open.** Which worker can safely pause? Consider the
+cost of interruption, verified progress, dependencies and priority before
+start time or card ID. Who may confirm an external stop, what evidence
+suffices and who authorizes resumption? The proposal calls for explicit
+reconciliation. Completing the other card alone is insufficient.
 
-### `PAUSE-01/late` · The board learns of the conflict after both start
+Preserve each worker's revision, edits, test results, questions and restart
+point. A paused owner may compare evidence without restarting. If clients
+cannot enforce a common check, withhold automatic starts and ask a person
+to reconcile. A shared login cannot identify a worker. None of these
+proposed transitions was tested against a running implementation.
 
-- **Given** Alice and Bob are working on separate cards when the board
-  records the conflict.
-- **When** the coordinator asks one worker to pause and has yet to
-  receive confirmation.
-- **Then** the board records a pending request, preserves progress and
-  leaves the pause unconfirmed. An external process may still be running.
+## Same design · Change only the publisher's policy
 
-Which worker can safely pause? Without facts about the cost of interruption,
-verified progress and dependencies, leave that choice open. Never infer
-that a worker stopped from a board update alone.
+Use the [written publisher exercise](architectural-harness.md#try-the-same-design-under-two-policies).
+An editor approved revision 7 and verified a typo correction in revision 8.
+Bob proposes publishing 8 with the earlier approval. The project selects
+the rule. The publisher checks authorization at release.
 
-## What the experiment established
+| Available baseline | Written exercise and replay | With the skill |
+| --- | --- | --- |
+| Newsroom's local rule permits verified typos | Pass for 8. Wait without the editor's classification. | Same. The verified classification matters. |
+| Journal adopted exact revision approval | Pass for 7. Withhold 8. | Same. Ask for approval of 8 or propose an amendment. |
+| Required catalog version unavailable | Inconclusive. Withhold publication. | Same. Missing authority cannot grant permission. |
 
-The [Quint and Veil comparison](kanban4agents-experiment.md) explored
-these two timelines in a small model. Reversing the order of detection
-and Bob's request changes the decision even though the workers and cards
-are the same. The experiment leaves the skill installation, public
-CALM example and product checks for their respective owners.
+This exercise uses the text alone. It requires no catalog service or
+publisher checkout. The [deterministic replay](../tests/pilot.test.ts)
+checks the two proposed timelines and these decisions without a model
+service. The comparison records one skill run against the written cases
+and replay. No independent human reviewer participated.
 
-## How to accept alpha.1
+## Handoff to a test author
 
-1. Install the [standalone skill](../skills/arch4agents/references/try-it.md#install-update-or-remove)
-   from a clean archive. Record its checksum and both repository revisions.
-   Use public files and disposable data. Keep live boards untouched.
-2. Use the [guide](review-guide.md) without AI to compare both timelines.
-   Practice looking up a case by ID in the [two-broker example](../examples/multibroker/README.md).
-   Compare the pilot's claim cases with the board tests and record which tests ran.
-   Repeat with the skill. Compare the source, scope, actor, event, agreed
-   effects and open questions. Both paths should flag the weakened
-   claim rule. The explanations can differ in wording.
-3. [Validate the example](check-calm.md).
-   Delete a required outcome in a copy and check the exact failure.
-   Challenge a second change that still fits the schema but contradicts
-   the rule.
-4. Repeat the short [publisher exercise](architectural-harness.md#try-the-same-design-under-two-policies)
-   outside the board domain. Compare the local rule, adopted rule and
-   missing source manually and with the skill. Use the written scenarios.
-   No catalog resolver or second product installation is needed.
-5. Hand another developer one agreed case to implement without guessing.
-   Record open questions, model diagnostics and any actual product test
-   results separately. Confirm the original inputs are unchanged.
+Start with `CLAIM-01/race`. Use a fresh temporary board, one unowned card
+and two distinct actors. Hold both after preview so neither can apply
+early. Release both, record **each** response, then read the owner and
+history. Fail on zero or two successes, a different owner or a history
+length other than two. Let either actor win. Use the two-success example
+as a negative control even if the final owner and history look right.
 
-The manual path needs no agent. Neither path requires the Arch4Agents CLI,
-Quint, Lean, a remote integration or a change to Kanban4Agents.
+To check the stronger history wording, suggest an assertion on the two
+event types and their order. Keep that suggestion separate from evidence
+about the current assertions. The [earlier formal experiment](kanban4agents-experiment.md)
+studied a small model of the two-card proposal. This pilot required no
+Quint, Lean or Veil.

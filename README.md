@@ -60,8 +60,9 @@ The project controls what can merge.
   use with your own design, even before you choose a modeling format.
 - [Levels of formalization](docs/formalization.md) — how to choose between
   describing a decision, exploring a model and proving a property.
-- [First pilot](docs/kanban4agents-pilot.md) — how we plan to try the
-  method on Kanban4Agents, a tool for sharing work on a project board.
+- [First pilot](docs/kanban4agents-pilot.md) — why one final owner can
+  hide two successful claims. Compare a review by hand with the extracted
+  skill and [repeat the checks](examples/kanban4agents/README.md).
 - [Experiment results](docs/kanban4agents-experiment.md) — what Quint
   and Lean with Veil found when two workers tried to start overlapping work.
 

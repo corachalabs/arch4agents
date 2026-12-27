@@ -25,7 +25,9 @@ The checks change only temporary copies. They use the CLI's bundled CALM
 proof assistant, broker account or CALM Hub. The reader runs with Node.js
 alone. The standalone skill requires none of these checks.
 
-Expect eight passing tests. A passing challenge means the check caught
+Expect eight broker checks and three
+[Kanban4Agents checks](../examples/kanban4agents/README.md#3-retrieve-one-case-and-challenge-it).
+A passing challenge means the check caught
 the intended problem in a disposable copy. The submitted model must
 itself pass. A missing dependency, missing history or unexpected
 diagnostic cannot count as a successful challenge. Use a full clone if a
@@ -34,8 +36,8 @@ shallow checkout or source archive lacks the approved revisions.
 The [workflow](../.github/workflows/calm.yml) runs on pull requests,
 pushes to `main` and manual dispatch. It uses a GitHub-hosted runner with
 read-only repository permissions. Open **Actions → Check CALM example**
-and inspect the step named **Check the model and challenge the timeout
-decision** for the test results and both approved revisions.
+and inspect **Check the models and challenge the decisions** for the
+test results and both approved broker revisions.
 
 ## L1 · Check the specification
 

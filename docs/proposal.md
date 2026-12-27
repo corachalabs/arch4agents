@@ -191,12 +191,11 @@ and [read-only access through the Model Context Protocol (MCP)](https://github.c
 
 ## First pilot
 
-The [Kanban4Agents pilot](kanban4agents-pilot.md) will try the method on
-an existing behavior and a proposed feature. That gives us a way to check
-the specification against real tests and to assess whether a developer
-can use it before tests exist.
+The [Kanban4Agents pilot](kanban4agents-pilot.md) compared a standalone
+skill review with a written exercise and a deterministic replay. Two
+existing tests checked claims on one card. The review also exposed open
+decisions in a proposed way to handle conflicts across cards.
 
-In a separate [two-card experiment](kanban4agents-experiment.md), we
-explored and proved properties of a small model. The planned pilot still
-needs to show that a contributor can install the skill and use it to
-produce a test specification from public inputs.
+[Repeat the pilot](../examples/kanban4agents/README.md) with public
+inputs. The separate [two-card experiment](kanban4agents-experiment.md)
+explored and proved properties of a small model.

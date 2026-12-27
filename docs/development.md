@@ -63,8 +63,9 @@ on a GitHub-hosted Linux runner, then check that Git reports a clean checkout.
   and offline setup in disposable linked worktrees.
 
 [CALM checks](../.github/workflows/calm.yml) run separately with
-`pnpm run test:calm`. Vitest checks the example against the approved
-revisions. Both workflows run on pull requests, pushes to `main` and
+`pnpm run test:calm`. Vitest checks the broker example against the approved
+revisions and the [claim model](../examples/kanban4agents/README.md) against
+the pilot's local requirement. Both workflows run on pull requests, pushes to `main` and
 manual dispatch. They report failures without fixing files or deploying.
 
 ### Focus on one area
