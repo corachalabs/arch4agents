@@ -72,9 +72,9 @@ in another.
 
 ## One workflow, several ways to use it
 
-A person can use the guide to write and challenge a case. The planned CLI
-would let scripts repeat local checks with pinned inputs. A skill would
-give an agent the same instructions and evidence, plus a way to suggest
+A person can use the guide to write and challenge a case. Scripts can
+read that case through the [CLI](cli.md) with pinned local inputs.
+The skill gives an agent the same instructions and a way to suggest
 alternatives in plain language. The agreed outcome, unresolved questions
 and verification result must survive a change of interface.
 

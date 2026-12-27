@@ -28,8 +28,9 @@ Projects under review can use any architecture.
 | Designer | Propose a design or request a policy amendment. | Evaluate the candidate separately. The approved rules stay in force. |
 | Project owner with the relevant authority | Govern adoption, amendments and exceptions. | Decide through the project's protected process. The harness reads that decision and reassesses the change. |
 
-The CLI would expose the same questions the skill teaches a person to
-ask by hand. The proposed [MCP adapter](https://github.com/corachalabs/arch4agents/issues/17)
+The [CLI](cli.md) lists rules and reads a case by ID. The skill teaches
+a person to trace the same case by hand.
+The proposed [MCP adapter](https://github.com/corachalabs/arch4agents/issues/17)
 would support read-only lookup. None of these interfaces can approve an
 amendment. A proposal can be a file the author supplies for review.
 

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://calm.finos.org/release/1.3/meta/calm.json",
+  "title": "Publish the approved revision",
+  "description": "The journal checks an article's revision at publication, even after a typo correction.",
+  "nodes": [
+    {"unique-id": "policy-owner", "node-type": "actor", "name": "Alice", "description": "Owns the journal's publication policy."},
+    {"unique-id": "editor", "node-type": "actor", "name": "Editor", "description": "Approves a specific article revision."},
+    {"unique-id": "publisher", "node-type": "system", "name": "Publisher", "description": "Checks the requested revision against the editor's approval at release."}
+  ],
+  "relationships": [
+    {
+      "unique-id": "set-policy",
+      "relationship-type": {"interacts": {"actor": "policy-owner", "nodes": ["publisher"]}},
+      "description": "Alice sets the approval rule for every publication route."
+    },
+    {
+      "unique-id": "approve-revision",
+      "relationship-type": {"interacts": {"actor": "editor", "nodes": ["publisher"]}},
+      "description": "The editor approves revision 7."
+    }
+  ],
+  "controls": {
+    "PUB-01": {
+      "description": "A typo correction creates a new revision that needs its own approval.",
+      "requirements": [
+        {
+          "requirement-url": "publisher.requirement.json",
+          "config": {
+            "control-id": "PUB-01",
+            "name": "Publish the approved revision",
+            "description": "Only release the exact revision an editor approved.",
+            "owners": ["policy-owner"],
+            "source": {
+              "repository": "https://github.com/corachalabs/arch4agents",
+              "path": "docs/architectural-harness.md",
+              "revision": "d65630c4a9ef78bd5b91964c2e4a2f5240886dca",
+              "clause": "trace-a-principle-to-a-test"
+            },
+            "scope": "Every route that publishes an article in the journal.",
+            "review-policy": "Required before integration. Alice approves amendments and exceptions.",
+            "cases": {
+              "match": {
+                "given": {"approved-revision": 7, "other-conditions-met": true},
+                "when": {"event": "publish", "requested-revision": 7},
+                "then": {"decision": "publish", "published-revision": 7}
+              },
+              "edited": {
+                "given": {"approved-revision": 7, "other-conditions-met": true},
+                "when": {"event": "publish", "requested-revision": 8},
+                "then": {"decision": "refuse", "article-unchanged": true}
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

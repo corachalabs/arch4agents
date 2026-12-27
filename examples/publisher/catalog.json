@@ -1,0 +1,9 @@
+{
+  "id": "editorial",
+  "version": "1",
+  "entries": {
+    "revision-approval": {
+      "requirement": "Only release the exact revision an editor approved."
+    }
+  }
+}

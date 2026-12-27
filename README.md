@@ -4,8 +4,8 @@ Arch4Agents helps people and AI agents review a design against a
 project's approved rules. Identify which decisions still apply, which
 ones a change would overturn and how to test the result.
 
-**In development.** The standalone skill and manual guide are available
-from this checkout. There is no packaged release or CLI yet.
+**In development.** Use the standalone skill, manual guide or read-only
+[CLI](docs/cli.md) from this checkout. There is no packaged release yet.
 
 **AI is optional.** The system you review can use any architecture.
 You can follow the same steps by hand or with an agent of your choice.
@@ -18,6 +18,18 @@ and trace the decision from the customer's authorization to a CALM test
 case. Read it by hand or look up a case with Node.js. Then
 [run the same checks as GitHub Actions](docs/check-calm.md) and see why
 a structurally valid change can still let the platform buy twice.
+
+With Node.js 24.13.0, run these commands from the repository root.
+
+```sh
+node src/cli.ts list examples/multibroker/architecture.json
+node src/cli.ts show examples/multibroker/architecture.json ORDER-01/timeout
+```
+
+Look for `max-new-orders=0`. A timeout calls for checking the first
+order. The person to notify after an hour remains an open question.
+The [CLI guide](docs/cli.md) covers JSON output and how to supply an
+approved baseline separately.
 
 The [standalone skill exercise](skills/arch4agents/references/try-it.md)
 uses a separate library scenario. Both examples work offline with a

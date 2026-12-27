@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:arch4agents:publisher:revision:v1",
+  "title": "Article publication test specification",
+  "type": "object",
+  "required": ["control-id", "name", "description", "owners", "source", "scope", "review-policy", "cases"],
+  "additionalProperties": false,
+  "properties": {
+    "control-id": {"const": "PUB-01"},
+    "name": {"$ref": "#/$defs/text"},
+    "description": {"$ref": "#/$defs/text"},
+    "owners": {"const": ["policy-owner"]},
+    "source": {
+      "type": "object",
+      "required": ["repository", "path", "revision", "clause"],
+      "additionalProperties": false,
+      "properties": {
+        "repository": {"const": "https://github.com/corachalabs/arch4agents"},
+        "path": {"const": "docs/architectural-harness.md"},
+        "revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "clause": {"const": "trace-a-principle-to-a-test"}
+      }
+    },
+    "scope": {"$ref": "#/$defs/text"},
+    "review-policy": {"$ref": "#/$defs/text"},
+    "cases": {
+      "type": "object",
+      "required": ["match", "edited"],
+      "additionalProperties": false,
+      "properties": {
+        "match": {
+          "$ref": "#/$defs/case",
+          "type": "object",
+          "properties": {
+            "when": {"const": {"event": "publish", "requested-revision": 7}},
+            "then": {"const": {"decision": "publish", "published-revision": 7}}
+          }
+        },
+        "edited": {
+          "$ref": "#/$defs/case",
+          "type": "object",
+          "properties": {
+            "when": {"const": {"event": "publish", "requested-revision": 8}},
+            "then": {"const": {"decision": "refuse", "article-unchanged": true}}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "case": {
+      "type": "object",
+      "required": ["given", "when", "then"],
+      "additionalProperties": false,
+      "properties": {
+        "given": {"const": {"approved-revision": 7, "other-conditions-met": true}},
+        "when": true,
+        "then": true
+      }
+    }
+  }
+}

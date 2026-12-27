@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "modelSha256": "cfe7a6a2e9fa82b56ac06c91e5e80a7bb2bc9f1e19992e1e79a0f5951694831c",
+  "rules": {
+    "CLAIM-01": { "cases": ["race"] }
+  }
+}

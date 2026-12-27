@@ -11,6 +11,6 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["examples/**/*.ts", "tools/**/*.ts", "tests/**/*.ts", "vitest.config.ts"],
+  "include": ["src/**/*.ts", "examples/**/*.ts", "tools/**/*.ts", "tests/**/*.ts", "vitest.config.ts"],
   "exclude": ["**/node_modules"]
 }

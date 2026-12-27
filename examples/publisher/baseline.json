@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "modelSha256": "e501e42d3a2300d3c63aeef03002731999465d6216275bf6af5572828721c2f1",
+  "rules": {
+    "PUB-01": {
+      "cases": ["match", "edited"],
+      "catalog": {
+        "id": "editorial",
+        "version": "1",
+        "entry": "revision-approval",
+        "sha256": "4cd6ae3506b9fd903d16f5334f9dbb954ebd378e0f86d8ae2c431293fba948e3"
+      }
+    }
+  }
+}
