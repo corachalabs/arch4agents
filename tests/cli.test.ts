@@ -54,6 +54,19 @@ test("plain text connects the effect to its owner, source and unresolved questio
   expect(run(0, "list", publisher, ...adoption)).toContain("editorial@1/revision-approval");
 });
 
+test("the broker baseline approves only the timeout case when supplied explicitly", () => {
+  const selection = ["--baseline", "examples/multibroker/baseline.json"];
+  const { rules } = JSON.parse(run(0, "list", broker, ...selection, "--json"));
+  expect(rules).toMatchObject([{ id: "ORDER-01", status: "mixed", approvedCases: ["timeout"] }]);
+  const args = ["show", broker, "ORDER-01/timeout", "--json"];
+  const candidate = JSON.parse(run(0, ...args));
+  expect(candidate.status).toBe("proposed");
+  expect(JSON.parse(run(0, ...args, ...selection))).toStrictEqual({
+    ...candidate,
+    status: "approved",
+  });
+});
+
 test("a second rule cannot inherit another rule's open question or hide a broken case", () => {
   const model = JSON.parse(read(broker));
   Object.assign(model.controls, JSON.parse(read(claims)).controls);

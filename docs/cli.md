@@ -32,6 +32,21 @@ model that calls its own policy required starts here. Obtain the baseline
 independently from the authority for the review. The examples below
 simulate that choice with files in this checkout.
 
+### Compare the broker decision
+
+```sh
+dir=examples/multibroker
+node src/cli.ts list "$dir/architecture.json" --baseline "$dir/baseline.json"
+node src/cli.ts show "$dir/architecture.json" ORDER-01/timeout --baseline "$dir/baseline.json"
+```
+
+The [broker baseline](../examples/multibroker/baseline.json) pins the
+[model revision used by CI](https://github.com/corachalabs/arch4agents/blob/7c62f62001550b28678d29459f2025f1a4d5e2f5/examples/multibroker/architecture.json)
+by its file digest. Only `timeout` is selected, so the rule is `mixed`
+and the case is `approved`. Its expected outcome stays the same as in
+the first lookup. The [CI checks](check-calm.md) also compare the purchase
+policy against its Git history. The CLI reads no history.
+
 ### A local decision
 
 ```sh

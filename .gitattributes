@@ -1,4 +1,5 @@
 # Preserve the exact bytes selected by the example baselines on every checkout.
 examples/kanban4agents/architecture.json text eol=lf
+examples/multibroker/architecture.json text eol=lf
 examples/publisher/architecture.json text eol=lf
 examples/publisher/catalog.json text eol=lf

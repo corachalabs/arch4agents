@@ -19,20 +19,60 @@ case. Read it by hand or look up a case with Node.js. Then
 [run the same checks as GitHub Actions](docs/check-calm.md) and see why
 a structurally valid change can still let the platform buy twice.
 
-With Node.js 24.13.0, run these commands from the repository root.
+### Compare the same model with and without approval
+
+Run these examples from the repository root with Node.js 24.13.0.
+No install or network connection is needed. A **baseline** identifies
+the exact model and the cases approved for a review. Supply it explicitly
+with `--baseline`. Without it, every case appears as `proposed`, even
+when a baseline file sits next to the model.
 
 ```sh
-node src/cli.ts list examples/multibroker/architecture.json
-node src/cli.ts show examples/multibroker/architecture.json ORDER-01/timeout
+dir=examples/multibroker
+node src/cli.ts list "$dir/architecture.json"
+node src/cli.ts list "$dir/architecture.json" --baseline "$dir/baseline.json"
+node src/cli.ts show "$dir/architecture.json" ORDER-01/timeout --baseline "$dir/baseline.json"
 ```
 
-Look for `max-new-orders=0`. A timeout calls for checking the first
-order. The person to notify after an hour remains an open question.
-The [CLI guide](docs/cli.md) covers JSON output and how to supply an
-approved baseline separately.
+The [broker baseline](examples/multibroker/baseline.json) selects only
+`ORDER-01/timeout`. The second list shows `ORDER-01 [mixed]` because the
+other five cases remain `proposed`. In the approved case, look for
+`max-new-orders=0`. Check the first order and keep the share reserved
+while its outcome is unknown.
+Who to notify after an hour remains an open question.
+
+### Try a local rule and a catalog rule
+
+**Kanban4Agents.** The [local baseline](examples/kanban4agents/baseline.json)
+selects `CLAIM-01/race`. Exactly one claim must succeed. The separate
+`CLAIM-01/stale` case stays `proposed`.
+
+```sh
+dir=examples/kanban4agents
+node src/cli.ts list "$dir/architecture.json" --baseline "$dir/baseline.json"
+```
+
+**Publisher.** The [journal baseline](examples/publisher/baseline.json)
+selects both cases and pins an entry in the [editorial catalog](examples/publisher/catalog.json).
+Inspect the result as JSON. The case is `approved` and the expected
+decision is `refuse`. The request targets revision 8 and the editor's
+approval covers only revision 7.
+
+```sh
+dir=examples/publisher
+node src/cli.ts show "$dir/architecture.json" PUB-01/edited \
+  --baseline "$dir/baseline.json" --catalog "$dir/catalog.json" --json
+```
+
+These files simulate project decisions. For a real review, obtain the
+baseline independently from the decision owner. The CLI checks the
+file digests. It cannot authenticate the approver. See the [CLI guide](docs/cli.md)
+for the input format, JSON fields and exit codes.
+
+### Review with an agent
 
 The [standalone skill exercise](skills/arch4agents/references/try-it.md)
-uses a separate library scenario. Both examples work offline with a
+uses a separate library scenario. You can also follow it offline with a
 text editor, without an account or AI.
 
 For an agent, [link the whole skill folder](skills/arch4agents/references/try-it.md#install-update-or-remove)

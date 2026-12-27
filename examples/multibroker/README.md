@@ -95,9 +95,13 @@ node read-case.ts
 node read-case.ts ORDER-01/timeout
 ```
 
-The first command lists the rule ID and its agreed case keys. The second
+The first command lists the rule ID and its case keys. The second
 returns one case in JSON with the owner, source, scope and review policy.
 It reports what the model says. Verify the source separately.
+
+To see which case the [example baseline](baseline.json) selects, use the
+[inspection CLI](../../docs/cli.md#compare-the-broker-decision) from the
+repository root. Only `ORDER-01/timeout` is approved for this exercise.
 
 ### Check the limits of the reader
 
