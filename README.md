@@ -5,9 +5,11 @@ project's approved rules. Identify which decisions still apply, which
 ones a change would overturn and how to test the result.
 
 **In development.** Use the standalone skill, manual guide or read-only
-[CLI](docs/cli.md) from this checkout. You can also
-[try either tool outside the checkout](docs/installations.md).
-There is no packaged release yet.
+[CLI](docs/cli.md) from this checkout. To
+[try either tool outside the checkout](docs/installations.md), use the
+unreleased snapshot pinned in the guide. The
+[release contract](CONTRIBUTING.md#release-contract) identifies the
+interfaces covered by versioning.
 
 **AI is optional.** The system you review can use any architecture.
 You can follow the same steps by hand or with an agent of your choice.

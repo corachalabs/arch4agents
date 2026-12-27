@@ -11,13 +11,25 @@ project's rules alone. The examples below use synthetic approvals.
 
 ## Choose a revision
 
-Use a trusted clone containing the intended commit. These macOS and Linux
-commands pin the [tested candidate](https://github.com/corachalabs/arch4agents/commit/9e15c6c1958707827c9d9fe139ab714bb6d95e4c).
-To try another revision, start in a fresh directory with its full commit ID.
-Keep your normal installation separate.
+**Unreleased trial.** The [alpha.2 milestone](https://github.com/corachalabs/arch4agents/milestone/2)
+groups work on inspection and validation. This trial has no product version
+or release tag. The [tested commit](https://github.com/corachalabs/arch4agents/commit/9e15c6c1958707827c9d9fe139ab714bb6d95e4c)
+identifies the source. The two SHA-256 digests below identify the CLI and
+skill files extracted from it.
+
+For a [versioned release](../CONTRIBUTING.md#release-contract), resolve the
+published tag to its full commit and compare it with the release record.
+For example, version `0.1.0-alpha.1` would have tag `v0.1.0-alpha.1`.
+That example is illustrative. The CLI's JSON `version` field identifies
+the document format independently of the product version.
+
+Use a trusted clone containing the tested commit. Run the macOS or Linux
+commands below to reproduce this trial. For any other commit, start in a
+fresh directory and use the checksums for that revision.
 
 ```sh
 rev=9e15c6c1958707827c9d9fe139ab714bb6d95e4c
+test "$(git rev-parse --verify "$rev^{commit}")" = "$rev" &&
 trial=$(mktemp -d) &&
 git archive "$rev" 'examples/kanban4agents/*.json' 'examples/newsroom/*.json' \
   'examples/publisher/*.json' > "$trial/inputs.tar" &&
