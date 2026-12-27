@@ -5,6 +5,10 @@ the platform may do after two seconds of silence. A test author needs to
 answer two questions. Does the model say how many new orders are allowed?
 Does that number respect the customer's authorization?
 
+For a single candidate and a local baseline, use
+[`validate`](cli.md#validate-a-changed-model). The CI exercise below
+also checks the broker policy against a pinned revision in Git history.
+
 ## Run the same checks as GitHub Actions
 
 Use a full Git clone of Arch4Agents with Node.js 24.13.0,
