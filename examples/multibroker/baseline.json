@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "modelSha256": "170eaa547bb2b36adb2deb2c66a4a70b659924fee16db7240d429b8ba70fe67c",
+  "rules": {
+    "ORDER-01": { "cases": ["timeout"] }
+  }
+}

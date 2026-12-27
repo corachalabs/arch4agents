@@ -173,8 +173,8 @@ tracks priority, status and blocking issues.
 | [alpha.3](https://github.com/corachalabs/arch4agents/milestone/3) | Trace a rule and its adopted version to evidence for the exact specification and product revision. Keep model findings separate from product results. |
 | [alpha.4](https://github.com/corachalabs/arch4agents/milestone/4) | Detect changes to rules and checks against a trusted baseline. Rehearse advisory reports, required checks and owner approvals in read-only CI. |
 
-The first release needs no catalog service or policy engine. The later
-CLI would start with local files. Remote discovery, automatic policy
+The first release needs no catalog service or policy engine. The
+[inspection CLI](cli.md) reads local files. Remote discovery, automatic policy
 inheritance and enforcement across hosting providers are outside these
 milestones.
 

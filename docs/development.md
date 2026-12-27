@@ -2,8 +2,8 @@
 
 Use these checks when changing Arch4Agents. The
 [standalone skill](../skills/arch4agents/SKILL.md) needs no installation.
-The [case reader](../examples/multibroker/README.md#look-up-the-same-case-locally)
-runs with Node.js alone. For a structural check of your own design,
+The [inspection CLI](cli.md) and [standalone reader](../examples/multibroker/README.md#look-up-the-same-case-locally)
+run with Node.js alone. For a structural check of your own design,
 follow [the CALM guide](check-calm.md#use-your-own-model).
 
 ## Start from a full clone
@@ -59,7 +59,7 @@ on a GitHub-hosted Linux runner, then check that Git reports a clean checkout.
   images, heading anchors and line ranges. Links inside a skill must stay
   within its folder. External URLs are skipped. Add new documents and link
   targets to Git before checking them.
-- Vitest covers the reader, documentation, consumer validation, Git hooks
+- Vitest covers CLI parity with the reader, documentation, consumer validation, Git hooks
   and offline setup in disposable linked worktrees.
 
 [CALM checks](../.github/workflows/calm.yml) run separately with
