@@ -1,0 +1,30 @@
+{
+  "name": "arch4agents-checks",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.25.0",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "setup": "node tools/setup.ts",
+    "format": "biome format --write .",
+    "lint": "pnpm run typecheck && pnpm run lint:code && pnpm run lint:docs",
+    "typecheck": "tsc --noEmit",
+    "lint:code": "node tools/check-code.ts",
+    "lint:docs": "node tools/check-docs.ts",
+    "test": "vitest run tests/",
+    "test:calm": "vitest run tools/calm/ --reporter=verbose --silent=false",
+    "check": "pnpm run lint && pnpm test && pnpm run test:calm",
+    "hooks": "node tools/hooks.ts",
+    "semantic": "jscpd --semantic --semantic-provider local --semantic-scope same --kind semantic ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/markdown-it": "14.2.0",
+    "@types/node": "24.19.5",
+    "jscpd": "5.4.4",
+    "lefthook": "2.3.3",
+    "markdown-it": "15.2.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

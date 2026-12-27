@@ -16,6 +16,9 @@ Only repository collaborators can open pull requests for now. Agree on
 the scope in a public issue before preparing a change. An invitation in
 an issue does not grant repository access.
 
+See [local checks and CI](docs/development.md) for locked setup, test
+commands, link validation and the optional pre-commit hook.
+
 Use a branch and a pull request for every change. Link the issue, explain
 the outcome and report what you checked and what remains unverified.
 For a rule change, give an example and a boundary case. Separate model

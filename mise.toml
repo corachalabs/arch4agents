@@ -1,0 +1,22 @@
+[tools]
+node = "24.13.0"
+pnpm = "10.25.0"
+
+[tasks.setup]
+run = "pnpm run setup"
+
+[tasks.format]
+run = "pnpm run format"
+
+[tasks.lint]
+run = "pnpm run lint"
+
+[tasks.test]
+run = "pnpm test"
+
+[tasks.check]
+run = "pnpm run check"
+
+[tasks.semantic]
+description = "Inspect possible duplicates locally with an optional cached model"
+run = "pnpm run semantic"

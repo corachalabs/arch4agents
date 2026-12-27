@@ -15,7 +15,7 @@ You can follow the same steps by hand or with an agent of your choice.
 A customer wants one share. The first broker stops responding. Can the
 platform try a second broker? [Review the two-broker example](examples/multibroker/README.md)
 and trace the decision from the customer's authorization to a CALM test
-case. Read it by hand or look up a case with Python. Then
+case. Read it by hand or look up a case with Node.js. Then
 [run the same checks as GitHub Actions](docs/check-calm.md) and see why
 a structurally valid change can still let the platform buy twice.
 

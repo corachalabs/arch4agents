@@ -1,0 +1,10 @@
+{
+  "files": {
+    "includes": ["**/*.ts", "!!**/node_modules"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
+  "linter": { "enabled": true }
+}

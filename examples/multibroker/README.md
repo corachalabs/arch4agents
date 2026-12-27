@@ -86,13 +86,13 @@ It has no agreed outcome. The purchase limit still applies.
 
 ## Look up the same case locally
 
-From this directory, the optional [reader](read_case.py) uses only
-Python 3.11+ and its standard library. It reads the adjacent model.
+From this directory, the optional [reader](read-case.ts) uses only
+Node.js 24.13.0 and its built-in modules. It reads the adjacent model.
 It needs no account, AI, catalog, network access or Arch4Agents installation.
 
 ```sh
-python3 read_case.py
-python3 read_case.py ORDER-01/timeout
+node read-case.ts
+node read-case.ts ORDER-01/timeout
 ```
 
 The first command lists the rule ID and its agreed case keys. The second
@@ -101,24 +101,18 @@ It reports what the model says. Verify the source separately.
 
 ### Check the limits of the reader
 
-- Run `python3 read_case.py ORDER-01/prolonged-outage`. Expect `Open question`.
+- Run `node read-case.ts ORDER-01/prolonged-outage`. Expect `Open question`.
   The proposal supplies no agreed result. Try `ORDER-01/missing`
   instead. Expect `Unknown case`.
 - In a disposable copy of this directory, duplicate the entire object
   in `ORDER-01.requirements` so that the array holds two definitions.
-  Run `python3 read_case.py ORDER-01/timeout` there. Expect
+  Run `node read-case.ts ORDER-01/timeout` there. Expect
   `Ambiguous requirements`. The reader must never pick the first match.
 - These failures return exit code 1 with a diagnostic on standard error
   and no JSON on standard output. Discard the copy after the check.
 
-For contributors changing the Python example, these optional checks
-use [uv](https://docs.astral.sh/uv/) from the repository root.
-
-```sh
-uvx ruff@0.17.8 format --target-version py311 --check examples/multibroker/read_case.py
-uvx ruff@0.17.8 check --target-version py311 examples/multibroker/read_case.py
-uvx jscpd@5.4.4 --format python --min-lines 5 --min-tokens 45 --threshold 0 .
-```
+Contributors can [run the reader regressions and code checks](../../docs/development.md)
+from the repository root. The standalone reader needs no development tools.
 
 ## What the files establish
 

@@ -1,0 +1,4 @@
+pre-commit:
+  jobs:
+    - name: Check staged TypeScript for style and duplication
+      run: node tools/check-staged.ts
