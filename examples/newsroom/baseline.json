@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "modelSha256": "7f72b57f994cc8b29fd8396273e8a05ffaf218b5e696afaf1b5fb5ae5e8c4087",
+  "rules": {
+    "PUB-01": { "cases": ["edited", "unverified"] }
+  }
+}

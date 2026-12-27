@@ -59,8 +59,9 @@ on a GitHub-hosted Linux runner, then check that Git reports a clean checkout.
   images, heading anchors and line ranges. Links inside a skill must stay
   within its folder. External URLs are skipped. Add new documents and link
   targets to Git before checking them.
-- Vitest covers CLI parity with the reader, documentation, consumer validation, Git hooks
-  and offline setup in disposable linked worktrees.
+- Vitest covers CLI parity with the reader, documentation, consumer validation, Git hooks,
+  offline setup in disposable linked worktrees and
+  [independent installations](installations.md#repeat-the-comparison).
 
 [CALM checks](../.github/workflows/calm.yml) run separately with
 `pnpm run test:calm`. Vitest checks the broker example against the approved
@@ -75,6 +76,7 @@ pnpm run typecheck
 pnpm run lint:docs
 pnpm exec vitest run tests/reader.test.ts
 pnpm exec vitest run tests/hooks.test.ts
+pnpm exec vitest run tests/installation.test.ts
 pnpm exec vitest run tests/validate.test.ts
 pnpm exec vitest run tests/validation.test.ts tests/offline-validation.test.ts
 pnpm run test:calm

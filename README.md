@@ -5,7 +5,11 @@ project's approved rules. Identify which decisions still apply, which
 ones a change would overturn and how to test the result.
 
 **In development.** Use the standalone skill, manual guide or read-only
-[CLI](docs/cli.md) from this checkout. There is no packaged release yet.
+[CLI](docs/cli.md) from this checkout. To
+[try either tool outside the checkout](docs/installations.md), use the
+unreleased snapshot pinned in the guide. The
+[release contract](CONTRIBUTING.md#release-contract) identifies the
+interfaces covered by versioning.
 
 **AI is optional.** The system you review can use any architecture.
 You can follow the same steps by hand or with an agent of your choice.
@@ -52,7 +56,16 @@ dir=examples/kanban4agents
 node src/cli.ts list "$dir/architecture.json" --baseline "$dir/baseline.json"
 ```
 
-**Publisher.** The [journal baseline](examples/publisher/baseline.json)
+**Publisher.** An editor approves revision 7 and verifies a typo correction
+in revision 8. The [newsroom's local rule](examples/newsroom/architecture.json)
+allows publication of 8. Without verification the publisher must wait.
+
+```sh
+dir=examples/newsroom
+node src/cli.ts show "$dir/architecture.json" PUB-01/edited --baseline "$dir/baseline.json"
+```
+
+The [journal baseline](examples/publisher/baseline.json)
 selects both cases and pins an entry in the [editorial catalog](examples/publisher/catalog.json).
 Inspect the result as JSON. The case is `approved` and the expected
 decision is `refuse`. The request targets revision 8 and the editor's
