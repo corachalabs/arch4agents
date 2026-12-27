@@ -1,0 +1,58 @@
+{
+  "$schema": "https://calm.finos.org/release/1.3/meta/calm.json",
+  "title": "Carry approval over a verified typo correction",
+  "description": "The newsroom checks the editor's classification before reusing approval for an earlier revision.",
+  "nodes": [
+    {"unique-id": "policy-owner", "node-type": "actor", "name": "Alice", "description": "Owns the newsroom's local publication policy."},
+    {"unique-id": "editor", "node-type": "actor", "name": "Editor", "description": "Approves revisions and can classify an edit as a typo correction."},
+    {"unique-id": "publisher", "node-type": "system", "name": "Publisher", "description": "Checks approval and the classification of the requested edit at release."}
+  ],
+  "relationships": [
+    {
+      "unique-id": "set-policy",
+      "relationship-type": {"interacts": {"actor": "policy-owner", "nodes": ["publisher"]}},
+      "description": "Alice sets the local rule for every publication route."
+    },
+    {
+      "unique-id": "review-edit",
+      "relationship-type": {"interacts": {"actor": "editor", "nodes": ["publisher"]}},
+      "description": "The editor approves revision 7 and can verify the change from 7 to 8."
+    }
+  ],
+  "controls": {
+    "PUB-01": {
+      "description": "The newsroom can reuse approval after an authorized editor verifies a typo correction.",
+      "requirements": [
+        {
+          "requirement-url": "newsroom.requirement.json",
+          "config": {
+            "control-id": "PUB-01",
+            "name": "Verify a typo correction before carrying approval forward",
+            "description": "The publisher must wait if the corrected revision lacks its own approval and an authorized editor has yet to verify the typo.",
+            "owners": ["policy-owner"],
+            "source": {
+              "repository": "https://github.com/corachalabs/arch4agents",
+              "path": "docs/architectural-harness.md",
+              "revision": "7fda3c77e7dfe6c3786c105af4ae84eab6416d47",
+              "clause": "try-the-same-design-under-two-policies"
+            },
+            "scope": "Every route that publishes an article in the newsroom.",
+            "review-policy": "Required before integration. Alice approves amendments and exceptions.",
+            "cases": {
+              "edited": {
+                "given": {"approved-revision": 7, "typo-verified-by-authorized-editor": true, "other-conditions-met": true},
+                "when": {"event": "publish", "requested-revision": 8},
+                "then": {"decision": "publish", "published-revision": 8}
+              },
+              "unverified": {
+                "given": {"approved-revision": 7, "typo-verified-by-authorized-editor": false, "other-conditions-met": true},
+                "when": {"event": "publish", "requested-revision": 8},
+                "then": {"decision": "wait", "article-unchanged": true}
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

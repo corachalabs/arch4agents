@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:arch4agents:newsroom:typo:v1",
+  "title": "Newsroom typo correction test specification",
+  "type": "object",
+  "required": ["control-id", "name", "description", "owners", "source", "scope", "review-policy", "cases"],
+  "additionalProperties": false,
+  "properties": {
+    "control-id": {"const": "PUB-01"},
+    "name": {"$ref": "#/$defs/text"},
+    "description": {"$ref": "#/$defs/text"},
+    "owners": {"const": ["policy-owner"]},
+    "source": {
+      "type": "object",
+      "required": ["repository", "path", "revision", "clause"],
+      "additionalProperties": false,
+      "properties": {
+        "repository": {"const": "https://github.com/corachalabs/arch4agents"},
+        "path": {"const": "docs/architectural-harness.md"},
+        "revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "clause": {"const": "try-the-same-design-under-two-policies"}
+      }
+    },
+    "scope": {"$ref": "#/$defs/text"},
+    "review-policy": {"$ref": "#/$defs/text"},
+    "cases": {
+      "type": "object",
+      "required": ["edited", "unverified"],
+      "additionalProperties": false,
+      "properties": {
+        "edited": {
+          "const": {
+            "given": {"approved-revision": 7, "typo-verified-by-authorized-editor": true, "other-conditions-met": true},
+            "when": {"event": "publish", "requested-revision": 8},
+            "then": {"decision": "publish", "published-revision": 8}
+          }
+        },
+        "unverified": {
+          "const": {
+            "given": {"approved-revision": 7, "typo-verified-by-authorized-editor": false, "other-conditions-met": true},
+            "when": {"event": "publish", "requested-revision": 8},
+            "then": {"decision": "wait", "article-unchanged": true}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"}
+  }
+}
