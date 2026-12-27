@@ -2,9 +2,9 @@
 
 Use these checks when changing Arch4Agents. The
 [standalone skill](../skills/arch4agents/SKILL.md) needs no installation.
-The [inspection CLI](cli.md) and [standalone reader](../examples/multibroker/README.md#look-up-the-same-case-locally)
-run with Node.js alone. For a structural check of your own design,
-follow [the CALM guide](check-calm.md#use-your-own-model).
+The [inspection commands](cli.md#find-the-decision) and [standalone reader](../examples/multibroker/README.md#look-up-the-same-case-locally)
+run with Node.js alone. Run setup before using [`validate`](cli.md#validate-a-changed-model).
+For a structural check of your own design, follow [the CALM guide](check-calm.md#use-your-own-model).
 
 ## Start from a full clone
 
@@ -76,6 +76,7 @@ pnpm run lint:docs
 pnpm exec vitest run tests/reader.test.ts
 pnpm exec vitest run tests/hooks.test.ts
 pnpm exec vitest run tests/validate.test.ts
+pnpm exec vitest run tests/validation.test.ts tests/offline-validation.test.ts
 pnpm run test:calm
 ```
 

@@ -1,10 +1,12 @@
 import { parseArgs } from "node:util";
 import { InspectionError } from "./input.ts";
 import { inspect } from "./inspect.ts";
+import { describeValidation, exitCode, validate } from "./validate.ts";
 
 const help = `Usage
   node src/cli.ts list MODEL [--json] [--baseline FILE [--catalog FILE]]
-  node src/cli.ts show MODEL RULE/key [--json] [--baseline FILE [--catalog FILE]]`;
+  node src/cli.ts show MODEL RULE/key [--json] [--baseline FILE [--catalog FILE]]
+  node src/cli.ts validate MODEL [--json] [--pattern FILE] [--baseline FILE [--approved-model FILE] [--catalog FILE]]`;
 
 function argumentsFor(args: string[]) {
   try {
@@ -16,17 +18,34 @@ function argumentsFor(args: string[]) {
         json: { type: "boolean", multiple: true },
         baseline: { type: "string", multiple: true },
         catalog: { type: "string", multiple: true },
+        pattern: { type: "string", multiple: true },
+        "approved-model": { type: "string", multiple: true },
       },
     });
     if (values.help) return;
     const [command, path, target] = positionals;
-    const count = command === "list" ? 2 : command === "show" ? 3 : 0;
-    if (!count || positionals.length !== count || !path) throw new Error();
-    const { json, baseline, catalog } = values;
-    for (const option of [json, baseline, catalog]) {
+    if (
+      !["list", "show", "validate"].includes(command) ||
+      positionals.length !== (command === "show" ? 3 : 2) ||
+      !path
+    )
+      throw new Error();
+    const { json, baseline, catalog, pattern, "approved-model": approvedModel } = values;
+    if (command !== "validate" && (pattern || approvedModel)) throw new Error();
+    if (!baseline && (approvedModel || catalog)) throw new Error();
+    for (const option of [json, baseline, catalog, pattern, approvedModel]) {
       if (option && (option.length !== 1 || !option[0])) throw new Error();
     }
-    return { path, target, json, baseline: baseline?.[0], catalog: catalog?.[0] };
+    return {
+      command,
+      path,
+      target,
+      json,
+      baseline: baseline?.[0],
+      catalog: catalog?.[0],
+      pattern: pattern?.[0],
+      approvedModel: approvedModel?.[0],
+    };
   } catch {
     throw new InspectionError(2, help);
   }
@@ -87,17 +106,24 @@ function describe(rule: Rule | Extract<Report, { id: string }>) {
   return lines.map(printable).join("\n");
 }
 
-function main() {
+async function main() {
   const options = argumentsFor(process.argv.slice(2));
   if (!options) return help;
   const { path, target, json, baseline, catalog } = options;
+  if (options.command === "validate") {
+    const report = await validate(options);
+    process.exitCode = exitCode(report);
+    return json
+      ? JSON.stringify(report, null, 2)
+      : describeValidation(report).map(printable).join("\n");
+  }
   const result = inspect(path, target, baseline, catalog);
   if (json) return JSON.stringify(result, null, 2);
   return result.rules ? result.rules.map(describe).join("\n\n") : describe(result);
 }
 
 try {
-  console.log(main());
+  console.log(await main());
 } catch (error) {
   if (error instanceof InspectionError) {
     console.error(error.message === help ? help : printable(error.message));

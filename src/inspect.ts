@@ -19,7 +19,8 @@ function openQuestion(model: Fields, rules: Fields) {
   const question = record(raw, "open question");
   const id = text(question.id, "open question ID");
   const [rule] = split(id);
-  if (!Object.hasOwn(rules, rule)) throw new InspectionError(5, "Unknown rule for open question");
+  if (!Object.hasOwn(rules, rule))
+    throw new InspectionError(5, "Unknown rule for open question", rule, "unresolved-rule");
   const owner = text(question.owner, "question owner");
   const status = text(question.status, "question status");
   const body = text(question.question, "question");
@@ -49,26 +50,34 @@ function nodeNames(nodes: unknown) {
 }
 
 function readRule(id: string, raw: unknown, adoption?: Adoption) {
-  const { requirements } = record(raw, id);
+  const { requirements, description } = record(raw, id);
   if (!Array.isArray(requirements) || !requirements.length) {
     throw new InspectionError(5, `Missing requirements for ${id}`);
   }
   if (requirements.length > 1) throw new InspectionError(4, `Ambiguous requirements for ${id}`);
-  const config = record(record(requirements[0], id).config, "inline config");
-  if (config["control-id"] !== id) throw new InspectionError(5, `Mismatched control ID for ${id}`);
+  const requirement = record(requirements[0], id);
+  const config = record(requirement.config, "inline config");
+  if (config["control-id"] !== id)
+    throw new InspectionError(5, `Mismatched control ID for ${id}`, id, "unresolved-rule");
   const source = record(config.source, "source");
   text(source.path, "source path");
   text(source.revision, "source revision");
   const owners = names(config.owners, "owners");
   const scope = text(config.scope, "scope");
   const policy = text(config["review-policy"], "review policy");
-  const cases = record(config.cases, "cases");
+  const { cases: rawCases, ...declaration } = config;
+  const cases = record(rawCases, "cases");
   const approvedCases = adoption?.cases ?? [];
   if (approvedCases.some((key) => !Object.hasOwn(cases, key))) {
     throw new InspectionError(6, `Unknown baseline case for ${id}`);
   }
   return {
     details: { owners, scope, source, "review-policy": policy, catalog: adoption?.catalog },
+    declaration: {
+      description,
+      config: declaration,
+      "requirement-url": requirement["requirement-url"],
+    },
     cases,
     approvedCases,
   };
@@ -89,7 +98,12 @@ function inventory(
   for (const key of keys) {
     const full = `${id}/${part(key)}`;
     if (question?.id === full)
-      throw new InspectionError(4, `Open question also has a case '${full}'`);
+      throw new InspectionError(
+        4,
+        `Open question also has a case '${full}'`,
+        id,
+        "duplicate-case-id",
+      );
     examples.set(key, readCase(cases[key], full));
   }
   const status = !approvedCases.length
@@ -98,15 +112,13 @@ function inventory(
       ? "approved"
       : "mixed";
   const summary = { id, ...context, status, cases: keys, approvedCases };
-  return { summary, context, examples };
+  return { summary, context, examples, declaration: rule.declaration, cases };
 }
 
-export function inspect(path: string, target?: string, baseline?: string, catalog?: string) {
-  const { data: model, sha256 } = load(path);
+export function inlineRules(model: Fields, approvals = new Map<string, Adoption>()) {
   const controls = record(model.controls, "controls");
   const labels = nodeNames(model.nodes);
   const question = openQuestion(model, controls);
-  const approvals = readBaseline(sha256, baseline, catalog);
   for (const id of approvals.keys()) {
     if (!Object.hasOwn(controls, id)) throw new InspectionError(6, `Unknown baseline rule '${id}'`);
   }
@@ -114,10 +126,20 @@ export function inspect(path: string, target?: string, baseline?: string, catalo
   // Check the whole inventory before returning even one case. A broken rule must stay visible.
   const rules = Object.keys(controls)
     .sort()
-    .map((id) =>
-      inventory(id, readRule(part(id), controls[id], approvals.get(id)), labels, question),
-    );
+    .map((id) => {
+      try {
+        return inventory(id, readRule(part(id), controls[id], approvals.get(id)), labels, question);
+      } catch (error) {
+        if (!(error instanceof InspectionError) || error.rule) throw error;
+        throw new InspectionError(error.code, error.message, id, error.diagnostic);
+      }
+    });
+  return { rules, question, labels };
+}
 
+export function inspect(path: string, target?: string, baseline?: string, catalog?: string) {
+  const { data: model, sha256 } = load(path);
+  const { rules, question } = inlineRules(model, readBaseline(sha256, baseline, catalog));
   if (target === undefined) return { version: 1, rules: rules.map(({ summary }) => summary) };
   if (target === question?.id)
     throw new InspectionError(3, `Open question '${target}' has no agreed result`);

@@ -27,29 +27,35 @@ function resolveEntry(pin: Fields, catalog: ReturnType<typeof load> | undefined)
   return { id, version, entry, sha256, requirement };
 }
 
+export function baselineRules(data: Fields, modelSha256: string) {
+  restrict(data, ["version", "modelSha256", "rules"]);
+  if (data.version !== 1) throw new InspectionError(5, "Expected baseline version 1");
+  if (data.modelSha256 !== modelSha256)
+    throw new InspectionError(6, "Model differs from baseline SHA-256");
+  return record(data.rules, "baseline rules");
+}
+
+export function adoption(id: string, item: unknown, catalog?: ReturnType<typeof load>): Adoption {
+  const rule = record(item, id);
+  restrict(rule, ["cases", "catalog"]);
+  const cases = names(rule.cases, `baseline cases for ${id}`).sort();
+  const pin = rule.catalog;
+  return {
+    cases,
+    catalog: pin === undefined ? undefined : resolveEntry(record(pin, "catalog pin"), catalog),
+  };
+}
+
 export function readBaseline(modelSha256: string, baselinePath?: string, catalogPath?: string) {
   const adoptions = new Map<string, Adoption>();
   if (!baselinePath) {
     if (catalogPath) throw new InspectionError(2, "--catalog requires --baseline");
     return adoptions;
   }
-
-  const { data } = load(baselinePath);
-  restrict(data, ["version", "modelSha256", "rules"]);
-  if (data.version !== 1) throw new InspectionError(5, "Expected baseline version 1");
-  if (data.modelSha256 !== modelSha256)
-    throw new InspectionError(6, "Model differs from baseline SHA-256");
-  const rules = record(data.rules, "baseline rules");
+  const rules = baselineRules(load(baselinePath).data, modelSha256);
   const catalog = catalogPath ? load(catalogPath) : undefined;
   for (const [id, item] of Object.entries(rules)) {
-    const rule = record(item, id);
-    restrict(rule, ["cases", "catalog"]);
-    const cases = names(rule.cases, `baseline cases for ${id}`).sort();
-    const pin = rule.catalog;
-    adoptions.set(id, {
-      cases,
-      catalog: pin === undefined ? undefined : resolveEntry(record(pin, "catalog pin"), catalog),
-    });
+    adoptions.set(id, adoption(id, item, catalog));
   }
   if (catalog && ![...adoptions.values()].some((rule) => rule.catalog)) {
     throw new InspectionError(6, "The baseline has no catalog reference");

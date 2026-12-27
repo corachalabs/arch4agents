@@ -22,7 +22,7 @@ a structurally valid change can still let the platform buy twice.
 ### Compare the same model with and without approval
 
 Run these examples from the repository root with Node.js 24.13.0.
-No install or network connection is needed. A **baseline** identifies
+`list` and `show` need no install or network connection. A **baseline** identifies
 the exact model and the cases approved for a review. Supply it explicitly
 with `--baseline`. Without it, every case appears as `proposed`, even
 when a baseline file sits next to the model.
@@ -66,8 +66,11 @@ node src/cli.ts show "$dir/architecture.json" PUB-01/edited \
 
 These files simulate project decisions. For a real review, obtain the
 baseline independently from the decision owner. The CLI checks the
-file digests. It cannot authenticate the approver. See the [CLI guide](docs/cli.md)
-for the input format, JSON fields and exit codes.
+file digests. It cannot authenticate the approver.
+
+To check a changed model, [try `validate` with Kanban4Agents](docs/cli.md#validate-a-changed-model).
+See why two successful claims can pass the schema check and still
+break the approved rule.
 
 ### Review with an agent
 
