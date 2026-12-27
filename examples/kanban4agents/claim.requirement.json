@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:arch4agents:kanban4agents:claim:v1",
+  "title": "Claim test specification",
+  "type": "object",
+  "required": ["control-id", "name", "description", "owners", "source", "scope", "review-policy", "cases"],
+  "additionalProperties": false,
+  "properties": {
+    "control-id": {"const": "CLAIM-01"},
+    "name": {"$ref": "#/$defs/text"},
+    "description": {"$ref": "#/$defs/text"},
+    "owners": {"const": ["policy-owner"]},
+    "source": {
+      "type": "object",
+      "required": ["repository", "path", "revision", "lines", "tests"],
+      "additionalProperties": false,
+      "properties": {
+        "repository": {"const": "https://github.com/corachalabs/kanban4agents"},
+        "path": {"const": "tests/test_board.py"},
+        "revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "lines": {"type": "string", "pattern": "^L[1-9][0-9]*-L[1-9][0-9]*$"},
+        "tests": {"const": {"race": "test_ownership_race", "stale": "test_unrelated_change_stales_preview"}}
+      }
+    },
+    "scope": {"$ref": "#/$defs/text"},
+    "review-policy": {"$ref": "#/$defs/text"},
+    "cases": {
+      "type": "object",
+      "required": ["race", "stale"],
+      "additionalProperties": false,
+      "properties": {"race": {"$ref": "#/$defs/race"}, "stale": {"$ref": "#/$defs/stale"}}
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "race": {
+      "type": "object",
+      "required": ["given", "when", "then"],
+      "additionalProperties": false,
+      "properties": {
+        "given": {"const": {"owner": null, "previewers": ["alice", "bob"]}},
+        "when": {"const": {"event": "apply-competing-claims"}},
+        "then": {
+          "type": "object",
+          "required": ["successful-claims", "owner", "history-length"],
+          "additionalProperties": false,
+          "properties": {
+            "successful-claims": {"type": "integer", "minimum": 0, "maximum": 2},
+            "owner": {"const": "winner"},
+            "history-length": {"type": "integer", "minimum": 1}
+          }
+        }
+      }
+    },
+    "stale": {
+      "type": "object",
+      "required": ["given", "when", "then"],
+      "additionalProperties": false,
+      "properties": {
+        "given": {"const": {"owner": null, "previewers": ["bob"]}},
+        "when": {"const": {"event": "apply-after-another-card-created", "actor": "bob"}},
+        "then": {"const": {"error-type": "ValueError", "error-contains": "Stale", "owner": null}}
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://calm.finos.org/release/1.3/meta/calm.json",
+  "title": "One card, two claims",
+  "description": "A preview reserves nothing. The board decides ownership when a worker applies a claim.",
+  "nodes": [
+    {"unique-id": "alice", "node-type": "actor", "name": "Alice", "description": "Competes with Bob for the same card."},
+    {"unique-id": "bob", "node-type": "actor", "name": "Bob", "description": "Applies a claim after previewing it."},
+    {"unique-id": "board", "node-type": "system", "name": "Kanban4Agents board", "description": "Checks the preview against current board state and records ownership."},
+    {"unique-id": "policy-owner", "node-type": "actor", "name": "Policy owner", "description": "Decides amendments to the local review rule."}
+  ],
+  "relationships": [
+    {
+      "unique-id": "alice-claims",
+      "relationship-type": {"interacts": {"actor": "alice", "nodes": ["board"]}},
+      "description": "Alice previews and applies her claim."
+    },
+    {
+      "unique-id": "bob-claims",
+      "relationship-type": {"interacts": {"actor": "bob", "nodes": ["board"]}},
+      "description": "Bob previews and applies his claim."
+    },
+    {
+      "unique-id": "review-rule",
+      "relationship-type": {"interacts": {"actor": "policy-owner", "nodes": ["board"]}},
+      "description": "The policy owner reviews proposed changes to the board's claim guarantee."
+    }
+  ],
+  "controls": {
+    "CLAIM-01": {
+      "description": "Check the outcome of each claim as well as the final owner.",
+      "requirements": [
+        {
+          "requirement-url": "claim.requirement.json",
+          "config": {
+            "control-id": "CLAIM-01",
+            "name": "Claim an unowned card",
+            "description": "Either worker can win the race. Exactly one claim succeeds. Creating another card invalidates an earlier preview.",
+            "owners": ["policy-owner"],
+            "source": {
+              "repository": "https://github.com/corachalabs/kanban4agents",
+              "path": "tests/test_board.py",
+              "revision": "3bf8d359ad9e8a73a4e7f72723324eb9ad85a634",
+              "lines": "L81-L113",
+              "tests": {"race": "test_ownership_race", "stale": "test_unrelated_change_stales_preview"}
+            },
+            "scope": "One newly created card on a local board. Both workers use the same board.",
+            "review-policy": "CLAIM-01/race is required for this local review exercise only. CLAIM-01/stale records an existing test assertion. Neither case describes repository merge settings.",
+            "cases": {
+              "race": {
+                "given": {"owner": null, "previewers": ["alice", "bob"]},
+                "when": {"event": "apply-competing-claims"},
+                "then": {"successful-claims": 1, "owner": "winner", "history-length": 2}
+              },
+              "stale": {
+                "given": {"owner": null, "previewers": ["bob"]},
+                "when": {"event": "apply-after-another-card-created", "actor": "bob"},
+                "then": {"error-type": "ValueError", "error-contains": "Stale", "owner": null}
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

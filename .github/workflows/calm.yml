@@ -29,5 +29,5 @@ jobs:
           package_json_file: package.json
       - name: Install the locked FINOS CALM CLI and Vitest
         run: pnpm run setup
-      - name: Check the model and challenge the timeout decision
+      - name: Check the models and challenge the decisions
         run: pnpm run test:calm
